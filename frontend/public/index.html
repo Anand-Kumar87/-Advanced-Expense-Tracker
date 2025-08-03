@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Expense Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #66cbea 0%, #66f0b7 100%);
+            background-image: linear-gradient(to top, #30cfd0 0%, #330867 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867  100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .auth-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1976D2;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .btn-success {
+            background: #4fd453;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #53e05a;
+        }
+
+        .btn-warning {
+            background: #FF9800;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #F57C00;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            color: #3eeb83;
+            border-bottom-color: #35eb7b;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .expense-item,
+        .client-item,
+        .invoice-item,
+        .category-card {
+            background: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .expense-info,
+        .client-info,
+        .invoice-info {
+            flex: 1;
+        }
+
+        .expense-info h4,
+        .client-info h4,
+        .invoice-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .expense-info p,
+        .client-info p,
+        .invoice-info p {
+            color: #666;
+            margin-bottom: 3px;
+            font-size: 14px;
+        }
+
+        .expense-amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #43ce6c;
+            margin: 0 20px;
+        }
+
+        .expense-actions,
+        .client-actions,
+        .invoice-actions,
+        .category-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .analytics-card {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867  100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .analytics-card h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .analytics-number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .category-card {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .category-icon {
+            font-size: 32px;
+            margin-right: 15px;
+        }
+
+        .category-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        .modal-content form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modal-content input,
+        .modal-content select,
+        .modal-content textarea {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .modal-content button {
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .status-indicator {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .status-online {
+            background: #44da6a;
+            color: white;
+        }
+
+        .status-offline {
+            background: #f44336;
+            color: white;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            color: white;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: Arial, sans-serif;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .notification-success {
+            background: #4CAF50;
+        }
+
+        .notification-error {
+            background: #f44336;
+        }
+
+        .notification-info {
+            background: #2196F3;
+        }
+
+        .notification-warning {
+            background: #FF9800;
+        }
+
+        .debug-panel {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            z-index: 1000;
+            border: 1px solid #ddd;
+        }
+
+        .debug-panel button {
+            margin: 2px;
+            padding: 5px 10px;
+            font-size: 11px;
+        }
+
+        .debug-output {
+            margin-top: 10px;
+            padding: 5px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            max-width: 300px;
+            word-wrap: break-word;
+            font-family: monospace;
+        }
+
+        .invoice-item-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .invoice-item-row input {
+            flex: 1;
+        }
+
+        .invoice-item-row input:first-child {
+            flex: 2;
+        }
+
+        .reports-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .email-section {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .report-preview {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .report-summary {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .status-draft {
+            color: #FF9800;
+            font-weight: bold;
+        }
+
+        .status-sent {
+            color: #2196F3;
+            font-weight: bold;
+        }
+
+        .status-paid {
+            color: #19f185;
+            font-weight: bold;
+        }
+
+        .status-cancelled {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 0;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .expense-item,
+            .client-item,
+            .invoice-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .debug-panel {
+                display: none;
+            }
+
+            .tabs {
+                font-size: 12px;
+            }
+
+            .tab {
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Indicator -->
+    <div id="status-indicator" class="status-indicator status-offline">
+        🔴 Offline
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>💰 Advanced Expense Tracker</h1>
+            <p>Complete expense management with invoices, categories, and reports</p>
+            <div id="auth-container" class="auth-container">
+                <!-- Auth buttons will be inserted here -->
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Loading State -->
+            <div id="loading" class="loading">
+                <p>🔄 Loading application...</p>
+                <p><small>Connecting to server...</small></p>
+            </div>
+
+            <!-- Main App Content -->
+            <div id="app-content" style="display: none;">
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+                    <button class="tab" onclick="showTab('expenses')">💸 Expenses</button>
+                    <button class="tab" onclick="showTab('clients')">👥 Clients</button>
+                    <button class="tab" onclick="showTab('invoices')">📄 Invoices</button>
+                    <button class="tab" onclick="showTab('categories')">🏷️ Categories</button>
+                    <button class="tab" onclick="showTab('reports')">📈 Reports</button>
+                    <button class="tab" onclick="showTab('add-expense')">➕ Add Expense</button>
+                    <button class="tab" onclick="showTab('add-client')">👤 Add Client</button>
+                </div>
+
+                <!-- Dashboard Tab -->
+                <div id="dashboard" class="tab-content active">
+                    <h2>📊 Dashboard Overview</h2>
+                    <div id="analytics-container">
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <h3>Total Expenses</h3>
+                                <p class="analytics-number" id="total-expenses">0</p>
+                            </div>
+                            <div class="analytics-card">
+                                <h3>Total Amount</h3>
+                                <p class="analytics-number" id="total-amount">$0.00</p>
+                            </div>
+                            <div class="analytics-card">
+                                <h3>Total Clients</h3>
+                                                                <p class="analytics-number" id="total-clients">0</p>
+                            </div>
+                            <div class="analytics-card">
+                                <h3>Total Invoices</h3>
+                                <p class="analytics-number" id="total-invoices">0</p>
+                            </div>
+                            <div class="analytics-card">
+                                <h3>Categories</h3>
+                                <p class="analytics-number" id="total-categories">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="recent-expenses">
+                        <h3>Recent Expenses</h3>
+                        <div id="recent-expenses-list">
+                            <p>No recent expenses</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expenses Tab -->
+                <div id="expenses" class="tab-content">
+                    <h2>💸 All Expenses</h2>
+                    <div style="margin-bottom: 20px;">
+                        <button onclick="showTab('add-expense')" class="btn btn-primary">Add New Expense</button>
+                        <button onclick="exportExpensesCSV()" class="btn btn-secondary">Export CSV</button>
+                    </div>
+                    <div id="expenses-container">
+                        <p>Loading expenses...</p>
+                    </div>
+                </div>
+
+                <!-- Clients Tab -->
+                <div id="clients" class="tab-content">
+                    <h2>👥 All Clients</h2>
+                    <div style="margin-bottom: 20px;">
+                        <button onclick="showTab('add-client')" class="btn btn-primary">Add New Client</button>
+                        <button onclick="exportClientsCSV()" class="btn btn-secondary">Export CSV</button>
+                    </div>
+                    <div id="clients-container">
+                        <p>Loading clients...</p>
+                    </div>
+                </div>
+
+                <!-- Invoices Tab -->
+                <div id="invoices" class="tab-content">
+                    <h2>📄 Invoices</h2>
+                    <div style="margin-bottom: 20px;">
+                        <button onclick="showCreateInvoiceForm()" class="btn btn-primary">Create New Invoice</button>
+                    </div>
+                    <div id="invoices-container">
+                        <p>Loading invoices...</p>
+                    </div>
+                </div>
+
+                <!-- Categories Tab -->
+                <div id="categories" class="tab-content">
+                    <h2>🏷️ Expense Categories</h2>
+                    <div style="margin-bottom: 20px;">
+                        <button onclick="showCreateCategoryForm()" class="btn btn-primary">Add New Category</button>
+                    </div>
+                    <div id="categories-container">
+                        <p>Loading categories...</p>
+                    </div>
+                </div>
+
+                <!-- Reports Tab -->
+                <div id="reports" class="tab-content">
+                    <h2>📈 Reports & Export</h2>
+                    
+                    <div class="reports-section">
+                        <h3>📊 Generate Reports</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="report-start-date">Start Date</label>
+                                <input type="date" id="report-start-date">
+                            </div>
+                            <div class="form-group">
+                                <label for="report-end-date">End Date</label>
+                                <input type="date" id="report-end-date">
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <button onclick="generateReport()" class="btn btn-primary">Generate Report</button>
+                            <button onclick="exportExpensesCSV()" class="btn btn-secondary">Export Expenses CSV</button>
+                            <button onclick="exportClientsCSV()" class="btn btn-secondary">Export Clients CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="email-section">
+                        <h3>📧 Email Reports</h3>
+                        <div class="form-group">
+                            <label for="report-email">Email Address</label>
+                            <input type="email" id="report-email" placeholder="Enter email address">
+                        </div>
+                        <button onclick="emailReport()" class="btn btn-success">Send Report via Email</button>
+                    </div>
+
+                    <div id="report-preview">
+                        <!-- Report preview will be shown here -->
+                    </div>
+                </div>
+
+                <!-- Add Expense Tab -->
+                <div id="add-expense" class="tab-content">
+                    <h2>➕ Add New Expense</h2>
+                    <form id="expense-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expense-title">Title *</label>
+                                <input type="text" id="expense-title" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="expense-amount">Amount *</label>
+                                <input type="number" id="expense-amount" name="amount" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expense-currency">Currency</label>
+                                <select id="expense-currency" name="currency">
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="INR">INR - Indian Rupee</option>
+                                    <option value="JPY">JPY - Japanese Yen</option>
+                                    <option value="CAD">CAD - Canadian Dollar</option>
+                                    <option value="AUD">AUD - Australian Dollar</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="expense-category">Category</label>
+                                <select id="expense-category" name="category">
+                                    <option value="">Select Category</option>
+                                    <!-- Categories will be loaded dynamically -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-date">Date *</label>
+                            <input type="date" id="expense-date" name="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-description">Description</label>
+                            <textarea id="expense-description" name="description" placeholder="Optional description..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Expense</button>
+                    </form>
+                </div>
+
+                <!-- Add Client Tab -->
+                <div id="add-client" class="tab-content">
+                    <h2>👤 Add New Client</h2>
+                    <form id="client-form">
+                        <div class="form-group">
+                            <label for="client-name">Name *</label>
+                            <input type="text" id="client-name" name="name" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="client-email">Email</label>
+                                <input type="email" id="client-email" name="email">
+                            </div>
+                            <div class="form-group">
+                                <label for="client-phone">Phone</label>
+                                <input type="tel" id="client-phone" name="phone">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="client-address">Address</label>
+                            <textarea id="client-address" name="address" placeholder="Client address..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Client</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Login Required Message -->
+            <div id="login-required" style="display: none;">
+                <div style="text-align: center; padding: 60px;">
+                    <h2>Welcome to Advanced Expense Tracker</h2>
+                    <p>Please login to access your expenses, invoices, and financial reports.</p>
+                    <br>
+                    <button onclick="showLoginForm()" class="btn btn-primary">Login</button>
+                    <button onclick="showRegisterForm()" class="btn btn-secondary">Register</button>
+                    <br><br>
+                    <small>Demo Account: admin@example.com / admin123</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debug Panel -->
+    <div id="debug-panel" class="debug-panel">
+        <div>
+            <button onclick="testConnection()">🔌 Test API</button>
+            <button onclick="testLogin()">🔐 Test Login</button>
+            <button onclick="testCurrency()">💱 Test Currency</button>
+            <button onclick="toggleDebug()">❌ Hide</button>
+        </div>
+        <div id="debug-output" class="debug-output">
+            Ready for testing...
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/currency.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let isLoggedIn = false;
+        let expenses = [];
+        let clients = [];
+        let invoices = [];
+        let categories = [];
+        let isSubmitting = false; // Prevent duplicate submissions
+
+        // Tab switching functionality
+        function showTab(tabName) {
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            const targetTab = document.getElementById(tabName);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // Helper function for login with pre-filled email
+        function showLoginFormWithEmail(email = '') {
+            const modal = document.createElement('div');
+            modal.innerHTML = `
+                <div class="modal-overlay" onclick="this.parentElement.remove()">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <h3>🔐 Login</h3>
+                        <form id="login-form">
+                            <input type="email" name="email" placeholder="Email" required value="${email}">
+                            <input type="password" name="password" placeholder="Password" required ${email === 'admin@example.com' ? 'value="admin123"' : ''}>
+                            <button type="submit" class="btn btn-primary">Login</button>
+                            <button type="button" onclick="this.closest('.modal-overlay').parentElement.remove()" class="btn btn-secondary">Cancel</button>
+                        </form>
+                        ${email === 'admin@example.com' ? '<p style="margin-top: 15px; text-align: center;"><small>Demo: admin@example.com / admin123</small></p>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            modal.querySelector('#login-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                if (isSubmitting) return;
+                isSubmitting = true;
+                
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Logging in...';
+                submitBtn.disabled = true;
+                
+                try {
+                    const formData = new FormData(e.target);
+                    const response = await apiService.login(formData.get('email'), formData.get('password'));
+                    
+                    if (response.success) {
+                        currentUser = response.data.user;
+                        isLoggedIn = true;
+                        
+                        // Make currentUser globally accessible
+                        window.currentUser = currentUser;
+                        window.isLoggedIn = isLoggedIn;
+                        
+                        console.log('✅ Login successful, user:', currentUser);
+                        
+                        // Show app content and load data
+                        document.getElementById('login-required').style.display = 'none';
+                        document.getElementById('app-content').style.display = 'block';
+                        
+                        updateAuthUI();
+                        
+                        // Load current currency settings after login
+                        if (window.currencyManager) {
+                            await currencyManager.loadCurrentCurrency();
+                        }
+                        
+                        await loadAllData();
+                        showNotification('Login successful!', 'success');
+                        modal.remove();
+                    }
+                } catch (error) {
+                    showNotification('Login failed: ' + error.message, 'error');
+                } finally {
+                    isSubmitting = false;
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+            
+            document.body.appendChild(modal);
+        }
+
+        // Authentication functions
+        function showLoginForm() {
+            showLoginFormWithEmail('admin@example.com');
+        }
+
+        function showRegisterForm() {
+            const modal = document.createElement('div');
+            modal.innerHTML = `
+                <div class="modal-overlay" onclick="this.parentElement.remove()">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <h3>📝 Register New Account</h3>
+                        <form id="register-form">
+                            <input type="text" name="name" placeholder="Full Name" required>
+                            <input type="email" name="email" placeholder="Email" required>
+                            <input type="password" name="password" placeholder="Password (min 6 characters)" required minlength="6">
+                            <button type="submit" class="btn btn-primary">Register</button>
+                            <button type="button" onclick="this.closest('.modal-overlay').parentElement.remove()" class="btn btn-secondary">Cancel</button>
+                        </form>
+                        <p style="margin-top: 15px; text-align: center; font-size: 12px; color: #666;">
+                            <small>After registration, you can login with your new credentials</small>
+                        </p>
+                    </div>
+                </div>
+            `;
+            
+            modal.querySelector('#register-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Prevent duplicate submissions
+                if (isSubmitting) return;
+                isSubmitting = true;
+                
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Registering...';
+                submitBtn.disabled = true;
+                
+                try {
+                    const formData = new FormData(e.target);
+                    const response = await apiService.register(
+                        formData.get('name'),
+                        formData.get('email'),
+                        formData.get('password')
+                    );
+                    
+                    if (response.success) {
+                        showNotification('Registration successful! You can now login with your credentials.', 'success');
+                        modal.remove();
+                        
+                        // Auto-show login form with the registered email
+                        setTimeout(() => {
+                                                        showLoginFormWithEmail(formData.get('email'));
+                        }, 1000);
+                    }
+                } catch (error) {
+                    showNotification('Registration failed: ' + error.message, 'error');
+                } finally {
+                    isSubmitting = false;
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+            
+            document.body.appendChild(modal);
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            isLoggedIn = false;
+            window.currentUser = null;
+            window.isLoggedIn = false;
+            localStorage.removeItem('authToken');
+            window.location.reload();
+        }
+
+        function updateAuthUI() {
+            const authContainer = document.getElementById('auth-container');
+            
+            if (isLoggedIn && currentUser) {
+                authContainer.innerHTML = `
+                    <span>Welcome, ${currentUser.name || currentUser.email}</span>
+                    <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+                    ${currentUser.role === 'admin' ? '<button onclick="showAdminSettings()" class="btn btn-primary">Settings</button>' : ''}
+                `;
+            } else {
+                authContainer.innerHTML = `
+                    <button onclick="showLoginForm()" class="btn btn-primary">Login</button>
+                    <button onclick="showRegisterForm()" class="btn btn-secondary">Register</button>
+                `;
+            }
+        }
+
+               // Data loading functions with better error handling
+        async function loadAllData() {
+            try {
+                console.log('📊 Loading all data...');
+                
+                // Load expenses
+                try {
+                    const expensesResponse = await apiService.getExpenses();
+                    if (expensesResponse.success) {
+                        expenses = expensesResponse.data;
+                        displayExpenses();
+                        console.log('✅ Expenses loaded:', expenses.length);
+                    }
+                } catch (error) {
+                    console.error('❌ Failed to load expenses:', error);
+                    expenses = [];
+                    displayExpenses();
+                }
+
+                // Load clients
+                try {
+                    const clientsResponse = await apiService.getClients();
+                    if (clientsResponse.success) {
+                        clients = clientsResponse.data;
+                        displayClients();
+                        console.log('✅ Clients loaded:', clients.length);
+                    }
+                } catch (error) {
+                    console.error('❌ Failed to load clients:', error);
+                    clients = [];
+                    displayClients();
+                }
+
+                // Load invoices (optional)
+                try {
+                    const invoicesResponse = await apiService.getInvoices();
+                    if (invoicesResponse.success) {
+                        invoices = invoicesResponse.data;
+                        displayInvoices();
+                        console.log('✅ Invoices loaded:', invoices.length);
+                    }
+                } catch (error) {
+                    console.error('❌ Failed to load invoices:', error);
+                    invoices = [];
+                    displayInvoices();
+                }
+
+                // Load categories (optional)
+                try {
+                    const categoriesResponse = await apiService.getCategories();
+                    if (categoriesResponse.success) {
+                        categories = categoriesResponse.data;
+                        displayCategories();
+                        updateCategoryDropdowns();
+                        console.log('✅ Categories loaded:', categories.length);
+                    }
+                } catch (error) {
+                    console.error('❌ Failed to load categories:', error);
+                    categories = [];
+                    displayCategories();
+                    updateCategoryDropdowns();
+                }
+
+                // Load analytics
+                try {
+                    const analyticsResponse = await apiService.getAnalytics();
+                    if (analyticsResponse.success) {
+                        displayAnalytics(analyticsResponse.data);
+                        console.log('✅ Analytics loaded');
+                    }
+                } catch (error) {
+                    console.error('❌ Failed to load analytics:', error);
+                    // Display default analytics
+                    displayAnalytics({
+                        total_expenses: expenses.length,
+                        total_amount: expenses.reduce((sum, exp) => sum + exp.amount, 0),
+                        total_clients: clients.length,
+                        total_invoices: invoices.length,
+                        total_categories: categories.length
+                    });
+                }
+
+                console.log('✅ Data loading completed');
+
+            } catch (error) {
+                console.error('❌ Critical error in loadAllData:', error);
+                showNotification('Some features may not be available. Basic functionality is working.', 'warning');
+            }
+        }
+
+        function displayExpenses() {
+            const container = document.getElementById('expenses-container');
+            const recentContainer = document.getElementById('recent-expenses-list');
+            
+            if (expenses.length === 0) {
+                container.innerHTML = '<p>No expenses found. Add your first expense!</p>';
+                recentContainer.innerHTML = '<p>No recent expenses</p>';
+                return;
+            }
+
+            const expenseHTML = expenses.map(expense => `
+                <div class="expense-item" data-id="${expense.id}">
+                    <div class="expense-info">
+                        <h4>${expense.title}</h4>
+                        <p>${expense.description || 'No description'}</p>
+                        <small>Category: ${expense.category || 'Uncategorized'}</small>
+                        <small>Date: ${new Date(expense.date).toLocaleDateString()}</small>
+                    </div>
+                    <div class="expense-amount" data-amount="${expense.amount}" data-currency="${expense.currency}">
+                        ${formatCurrency(expense.amount, expense.currency)}
+                    </div>
+                    <div class="expense-actions">
+                        <button onclick="editExpense(${expense.id})" class="btn btn-sm">Edit</button>
+                        <button onclick="deleteExpense(${expense.id})" class="btn btn-sm btn-danger">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `<div class="expenses-list">${expenseHTML}</div>`;
+            
+            // Show recent expenses (last 5)
+            const recentExpenses = expenses.slice(0, 5);
+            recentContainer.innerHTML = `<div class="expenses-list">${recentExpenses.map(expense => `
+                <div class="expense-item" data-id="${expense.id}">
+                    <div class="expense-info">
+                        <h4>${expense.title}</h4>
+                        <small>${new Date(expense.date).toLocaleDateString()}</small>
+                    </div>
+                    <div class="expense-amount" data-amount="${expense.amount}" data-currency="${expense.currency}">
+                        ${formatCurrency(expense.amount, expense.currency)}
+                    </div>
+                </div>
+            `).join('')}</div>`;
+
+            // Update currency displays after rendering
+            if (window.currencyManager) {
+                setTimeout(() => {
+                    currencyManager.updateAllCurrencyDisplays();
+                }, 100);
+            }
+        }
+
+        function displayClients() {
+            const container = document.getElementById('clients-container');
+            
+            if (clients.length === 0) {
+                container.innerHTML = '<p>No clients found. Add your first client!</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="clients-list">
+                    ${clients.map(client => `
+                        <div class="client-item" data-id="${client.id}">
+                            <div class="client-info">
+                                <h4>${client.name}</h4>
+                                <p>Email: ${client.email || 'Not provided'}</p>
+                                <p>Phone: ${client.phone || 'Not provided'}</p>
+                                <p>Address: ${client.address || 'Not provided'}</p>
+                            </div>
+                            <div class="client-actions">
+                                <button onclick="editClient(${client.id})" class="btn btn-sm">Edit</button>
+                                <button onclick="deleteClient(${client.id})" class="btn btn-sm btn-danger">Delete</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function displayInvoices() {
+            const container = document.getElementById('invoices-container');
+            
+            if (invoices.length === 0) {
+                container.innerHTML = '<p>No invoices found. Create your first invoice!</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="invoices-list">
+                    ${invoices.map(invoice => `
+                        <div class="invoice-item" data-id="${invoice.id}">
+                            <div class="invoice-info">
+                                <h4>${invoice.invoice_number}</h4>
+                                <p>Client: ${invoice.client_name || 'Unknown'}</p>
+                                <p>Total: ${formatCurrency(invoice.total, invoice.currency)}</p>
+                                <small>Status: <span class="status-${invoice.status}">${invoice.status.toUpperCase()}</span></small>
+                                <small>Created: ${new Date(invoice.created_at).toLocaleDateString()}</small>
+                            </div>
+                            <div class="invoice-actions">
+                                <button onclick="viewInvoice(${invoice.id})" class="btn btn-sm">View</button>
+                                <button onclick="sendInvoiceEmail(${invoice.id})" class="btn btn-sm btn-primary">Send</button>
+                                <button onclick="updateInvoiceStatus(${invoice.id})" class="btn btn-sm btn-warning">Update Status</button>
+                                <button onclick="deleteInvoice(${invoice.id})" class="btn btn-sm btn-danger">Delete</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function displayCategories() {
+            const container = document.getElementById('categories-container');
+            
+            if (categories.length === 0) {
+                container.innerHTML = '<p>No categories found. Add your first category!</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="categories-grid">
+                    ${categories.map(category => `
+                        <div class="category-card" style="border-left: 4px solid ${category.color};">
+                            <div class="category-header">
+                                <span class="category-icon">${category.icon}</span>
+                                <h4 class="category-name" style="color: ${category.color};">${category.name}</h4>
+                            </div>
+                            <div class="category-actions">
+                                <button onclick="editCategory(${category.id})" class="btn btn-sm">Edit</button>
+                                <button onclick="deleteCategory(${category.id})" class="btn btn-sm btn-danger">Delete</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function updateCategoryDropdowns() {
+            const categorySelects = document.querySelectorAll('#expense-category');
+            categorySelects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = `
+                    <option value="">Select Category</option>
+                    ${categories.map(category => 
+                        `<option value="${category.name}" ${currentValue === category.name ? 'selected' : ''}>${category.icon} ${category.name}</option>`
+                    ).join('')}
+                `;
+            });
+        }
+
+        function displayAnalytics(analytics) {
+            // Get current currency for display
+            const currentCurrency = window.currencyManager ? currencyManager.currentCurrency : 'USD';
+            
+            // Safely update analytics with null checks
+            const totalExpensesEl = document.getElementById('total-expenses');
+            const totalAmountEl = document.getElementById('total-amount');
+            const totalClientsEl = document.getElementById('total-clients');
+            const totalInvoicesEl = document.getElementById('total-invoices');
+            const totalCategoriesEl = document.getElementById('total-categories');
+            
+            if (totalExpensesEl) {
+                totalExpensesEl.textContent = analytics.total_expenses || 0;
+            }
+            
+            if (totalAmountEl) {
+                const amount = analytics.total_amount || 0;
+                totalAmountEl.textContent = formatCurrency(amount, currentCurrency);
+                totalAmountEl.setAttribute('data-amount', amount);
+                totalAmountEl.setAttribute('data-currency', currentCurrency);
+            }
+            
+            if (totalClientsEl) {
+                totalClientsEl.textContent = analytics.total_clients || 0;
+            }
+
+            if (totalInvoicesEl) {
+                totalInvoicesEl.textContent = analytics.total_invoices || 0;
+            }
+
+            if (totalCategoriesEl) {
+                totalCategoriesEl.textContent = analytics.total_categories || 0;
+            }
+
+            console.log('📈 Analytics updated:', analytics, 'Currency:', currentCurrency);
+        }
+
+        // Form handlers - Fixed to prevent duplicates
+        function initializeForms() {
+            // Expense form - Remove existing listeners first
+            const expenseForm = document.getElementById('expense-form');
+            if (expenseForm) {
+                // Clone to remove all event listeners
+                const newExpenseForm = expenseForm.cloneNode(true);
+                expenseForm.parentNode.replaceChild(newExpenseForm, expenseForm);
+                
+                newExpenseForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    // Prevent duplicate submissions
+                    if (isSubmitting) {
+                        console.log('⏳ Already submitting, please wait...');
+                        return;
+                    }
+                    
+                    isSubmitting = true;
+                    const submitBtn = newExpenseForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.textContent;
+                    submitBtn.textContent = 'Saving...';
+                    submitBtn.disabled = true;
+                    
+                    try {
+                        const formData = new FormData(e.target);
+                        const expense = {
+                            title: formData.get('title'),
+                            amount: parseFloat(formData.get('amount')),
+                            currency: formData.get('currency') || (window.currencyManager ? currencyManager.currentCurrency : 'USD'),
+                            category: formData.get('category'),
+                            description: formData.get('description'),
+                            date: formData.get('date')
+                        };
+
+                        let response;
+                        const editId = newExpenseForm.dataset.editId;
+                        
+                        if (editId) {
+                            // Update existing expense
+                            response = await apiService.updateExpense(editId, expense);
+                            delete newExpenseForm.dataset.editId;
+                            submitBtn.textContent = 'Add Expense';
+                        } else {
+                            // Create new expense
+                            response = await apiService.createExpense(expense);
+                        }
+                        
+                        if (response.success) {
+                            showNotification(editId ? 'Expense updated successfully!' : 'Expense added successfully!', 'success');
+                            newExpenseForm.reset();
+                            
+                            // Set default date and currency
+                            document.getElementById('expense-date').value = new Date().toISOString().split('T')[0];
+                            if (window.currencyManager) {
+                                document.getElementById('expense-currency').value = currencyManager.currentCurrency;
+                            }
+                            
+                            // Reload all data to update dashboard
+                            await loadAllData();
+                            
+                            // Switch to expenses tab to see the result
+                            showTab('expenses');
+                        }
+                    } catch (error) {
+                        showNotification('Failed to save expense: ' + error.message, 'error');
+                    } finally {
+                        isSubmitting = false;
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            // Client form - Remove existing listeners first
+            const clientForm = document.getElementById('client-form');
+            if (clientForm) {
+                // Clone to remove all event listeners
+                const newClientForm = clientForm.cloneNode(true);
+                clientForm.parentNode.replaceChild(newClientForm, clientForm);
+                
+                newClientForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    // Prevent duplicate submissions
+                    if (isSubmitting) {
+                        console.log('⏳ Already submitting, please wait...');
+                        return;
+                    }
+                    
+                    isSubmitting = true;
+                    const submitBtn = newClientForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.textContent;
+                    submitBtn.textContent = 'Saving...';
+                    submitBtn.disabled = true;
+                    
+                    try {
+                        const formData = new FormData(e.target);
+                        const client = {
+                            name: formData.get('name'),
+                            email: formData.get('email'),
+                            phone: formData.get('phone'),
+                            address: formData.get('address')
+                        };
+
+                        let response;
+                        const editId = newClientForm.dataset.editId;
+                        
+                        if (editId) {
+                            // Update existing client
+                                                       response = await apiService.updateClient(editId, client);
+                            delete newClientForm.dataset.editId;
+                            submitBtn.textContent = 'Add Client';
+                        } else {
+                            // Create new client
+                            response = await apiService.createClient(client);
+                        }
+                        
+                        if (response.success) {
+                            showNotification(editId ? 'Client updated successfully!' : 'Client added successfully!', 'success');
+                            newClientForm.reset();
+                            
+                            // Reload all data to update dashboard
+                            await loadAllData();
+                            
+                            // Switch to clients tab to see the result
+                            showTab('clients');
+                        }
+                    } catch (error) {
+                        showNotification('Failed to save client: ' + error.message, 'error');
+                    } finally {
+                        isSubmitting = false;
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+        }
+
+        // CRUD operations
+        async function editExpense(id) {
+            const expense = expenses.find(e => e.id === id);
+            if (expense) {
+                // Fill form with expense data
+                const form = document.getElementById('expense-form');
+                document.getElementById('expense-title').value = expense.title;
+                document.getElementById('expense-amount').value = expense.amount;
+                document.getElementById('expense-currency').value = expense.currency;
+                document.getElementById('expense-category').value = expense.category || '';
+                document.getElementById('expense-date').value = expense.date;
+                document.getElementById('expense-description').value = expense.description || '';
+                
+                // Switch to add expense tab
+                showTab('add-expense');
+                
+                // Set form to edit mode
+                form.dataset.editId = id;
+                form.querySelector('button[type="submit"]').textContent = 'Update Expense';
+            }
+        }
+
+        async function deleteExpense(id) {
+            if (confirm('Are you sure you want to delete this expense?')) {
+                try {
+                    await apiService.deleteExpense(id);
+                    showNotification('Expense deleted successfully!', 'success');
+                    // Reload all data to update dashboard
+                    await loadAllData();
+                } catch (error) {
+                    showNotification('Failed to delete expense: ' + error.message, 'error');
+                }
+            }
+        }
+
+        async function editClient(id) {
+            const client = clients.find(c => c.id === id);
+            if (client) {
+                // Fill form with client data
+                const form = document.getElementById('client-form');
+                document.getElementById('client-name').value = client.name;
+                document.getElementById('client-email').value = client.email || '';
+                document.getElementById('client-phone').value = client.phone || '';
+                document.getElementById('client-address').value = client.address || '';
+                
+                // Switch to add client tab
+                showTab('add-client');
+                
+                // Set form to edit mode
+                form.dataset.editId = id;
+                form.querySelector('button[type="submit"]').textContent = 'Update Client';
+            }
+        }
+
+        async function deleteClient(id) {
+            if (confirm('Are you sure you want to delete this client?')) {
+                try {
+                    await apiService.deleteClient(id);
+                    showNotification('Client deleted successfully!', 'success');
+                    // Reload all data to update dashboard
+                    await loadAllData();
+                } catch (error) {
+                    showNotification('Failed to delete client: ' + error.message, 'error');
+                }
+            }
+        }
+
+        // Invoice functions
+        function showCreateInvoiceForm() {
+            if (clients.length === 0) {
+                showNotification('Please add clients first before creating invoices', 'error');
+                return;
+            }
+
+            const modal = document.createElement('div');
+            modal.innerHTML = `
+                <div class="modal-overlay" onclick="this.parentElement.remove()">
+                    <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 700px;">
+                        <h3>📄 Create New Invoice</h3>
+                        <form id="invoice-form">
+                            <div class="form-group">
+                                <label for="invoice-client">Client *</label>
+                                <select id="invoice-client" name="client_id" required>
+                                    <option value="">Select Client</option>
+                                    ${clients.map(client => `<option value="${client.id}">${client.name}</option>`).join('')}
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Invoice Items</label>
+                                <div id="invoice-items">
+                                    <div class="invoice-item-row">
+                                        <input type="text" placeholder="Description" name="item_description" required style="flex: 2;">
+                                        <input type="number" placeholder="Qty" name="item_quantity" min="1" value="1" required style="flex: 1;">
+                                        <input type="number" placeholder="Rate" name="item_rate" step="0.01" required style="flex: 1;">
+                                        <button type="button" onclick="removeInvoiceItem(this)" class="btn btn-sm btn-danger">×</button>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="addInvoiceItem()" class="btn btn-sm btn-secondary" style="margin-top: 10px;">Add Item</button>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="invoice-tax">Tax Rate (%)</label>
+                                    <input type="number" id="invoice-tax" name="tax_rate" step="0.01" min="0" value="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="invoice-discount">Discount (%)</label>
+                                    <input type="number" id="invoice-discount" name="discount" step="0.01" min="0" value="0">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="invoice-notes">Notes</label>
+                                <textarea id="invoice-notes" name="notes" placeholder="Additional notes..."></textarea>
+                            </div>
+
+                            <div style="display: flex; gap: 10px;">
+                                <button type="submit" class="btn btn-primary">Create Invoice</button>
+                                <button type="button" onclick="this.closest('.modal-overlay').parentElement.remove()" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            modal.querySelector('#invoice-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await createInvoice(e.target);
+                modal.remove();
+            });
+
+            document.body.appendChild(modal);
+        }
+
+        function addInvoiceItem() {
+            const container = document.getElementById('invoice-items');
+            const newItem = document.createElement('div');
+            newItem.className = 'invoice-item-row';
+            newItem.innerHTML = `
+                <input type="text" placeholder="Description" name="item_description" required style="flex: 2;">
+                <input type="number" placeholder="Qty" name="item_quantity" min="1" value="1" required style="flex: 1;">
+                <input type="number" placeholder="Rate" name="item_rate" step="0.01" required style="flex: 1;">
+                <button type="button" onclick="removeInvoiceItem(this)" class="btn btn-sm btn-danger">×</button>
+            `;
+            container.appendChild(newItem);
+        }
+
+        function removeInvoiceItem(button) {
+            const container = document.getElementById('invoice-items');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            }
+        }
+
+        async function createInvoice(form) {
+            try {
+                const formData = new FormData(form);
+                
+                // Collect invoice items
+                const descriptions = formData.getAll('item_description');
+                const quantities = formData.getAll('item_quantity');
+                const rates = formData.getAll('item_rate');
+                
+                const items = descriptions.map((desc, index) => ({
+                    description: desc,
+                    quantity: parseInt(quantities[index]),
+                    rate: parseFloat(rates[index])
+                }));
+
+                const invoice = {
+                    client_id: parseInt(formData.get('client_id')),
+                    items: items,
+                    tax_rate: parseFloat(formData.get('tax_rate')) || 0,
+                    discount: parseFloat(formData.get('discount')) || 0,
+                    notes: formData.get('notes')
+                };
+
+                const response = await apiService.createInvoice(invoice);
+                if (response.success) {
+                    showNotification('Invoice created successfully!', 'success');
+                    await loadAllData();
+                    showTab('invoices');
+                }
+            } catch (error) {
+                showNotification('Failed to create invoice: ' + error.message, 'error');
+            }
+        }
+
+        function viewInvoice(id) {
+            const invoice = invoices.find(inv => inv.id === id);
+            if (!invoice) return;
+
+            const items = JSON.parse(invoice.items);
+            
+            const modal = document.createElement('div');
+            modal.innerHTML = `
+                <div class="modal-overlay" onclick="this.parentElement.remove()">
+                    <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 800px;">
+                        <div class="invoice-header" style="background: #2196F3; color: white; padding: 20px; margin: -30px -30px 20px -30px;">
+                            <h2>📄 Invoice ${invoice.invoice_number}</h2>
+                            <p>Status: <span style="background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 4px;">${invoice.status.toUpperCase()}</span></p>
+                        </div>
+                        
+                        <div class="invoice-details">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                                <div>
+                                    <p><strong>Client:</strong> ${invoice.client_name}</p>
+                                    <p><strong>Email:</strong> ${invoice.client_email || 'N/A'}</p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <p><strong>Date:</strong> ${new Date(invoice.created_at).toLocaleDateString()}</p>
+                                    <p><strong>Due Date:</strong> ${invoice.due_date || 'Not set'}</p>
+                                </div>
+                            </div>
+                            
+                            <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                                <thead>
+                                    <tr style="background: #f5f5f5;">
+                                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Description</th>
+                                        <th style="border: 1px solid #ddd; padding: 10px; text-align: center;">Qty</th>
+                                        <th style="border: 1px solid #ddd; padding: 10px; text-align: right;">Rate</th>
+                                        <th style="border: 1px solid #ddd; padding: 10px; text-align: right;">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${items.map(item => `
+                                        <tr>
+                                            <td style="border: 1px solid #ddd; padding: 10px;">${item.description}</td>
+                                            <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${item.quantity}</td>
+                                            <td style="border: 1px solid #ddd; padding: 10px; text-align: right;">${formatCurrency(item.rate)}</td>
+                                            <td style="border: 1px solid #ddd; padding: 10px; text-align: right;">${formatCurrency(item.quantity * item.rate)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                            
+                            <div style="text-align: right; margin-top: 20px;">
+                                <p><strong>Subtotal:</strong> ${formatCurrency(invoice.subtotal)}</p>
+                                ${invoice.tax_amount > 0 ? `<p><strong>Tax (${invoice.tax_rate}%):</strong> ${formatCurrency(invoice.tax_amount)}</p>` : ''}
+                                ${invoice.discount_amount > 0 ? `<p><strong>Discount (${invoice.discount}%):</strong> -${formatCurrency(invoice.discount_amount)}</p>` : ''}
+                                <p style="font-size: 18px; color: #2196F3;"><strong>Total: ${formatCurrency(invoice.total)}</strong></p>
+                            </div>
+                            
+                            ${invoice.notes ? `<div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 4px;"><strong>Notes:</strong><br>${invoice.notes}</div>` : ''}
+                        </div>
+                        
+                        <div style="margin-top: 30px; text-align: center;">
+                            <button onclick="this.closest('.modal-overlay').parentElement.remove()" class="btn btn-secondary">Close</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        async function sendInvoiceEmail(id) {
+            try {
+                const response = await apiService.sendInvoice(id);
+                if (response.success) {
+                    showNotification('Invoice sent successfully!', 'success');
+                    await loadAllData();
+                }
+            } catch (error) {
+                showNotification('Failed to send invoice: ' + error.message, 'error');
+            }
+        }
+
+        async function updateInvoiceStatus(id) {
+            const statuses = ['draft', 'sent', 'paid', 'cancelled'];
+            const currentInvoice = invoices.find(inv => inv.id === id);
+            const currentStatus = currentInvoice ? currentInvoice.status : 'draft';
+            
+            const modal = document.createElement('div');
+            modal.innerHTML = `
+                <div class="modal-overlay" onclick="this.parentElement.remove()">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <h3>Update Invoice Status</h3>
+                        <form id="status-form">
+                            <div class="form-group">
+                                <label for="invoice-status">Status</label>
+                                <select id="invoice-status" name="status" required>
+                                    ${statuses.map(status => 
+                                        `<option value="${status}" ${status === currentStatus ? 'selected' : ''}>${status.toUpperCase()}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button type="submit" class="btn btn-primary">Update Status</button>
+                                <button type="button" onclick="this.closest('.modal-overlay').parentElement.remove()" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            modal.querySelector('#status-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                                const status = formData.get('status');
+                
+                try {
+                    const response = await apiService.updateInvoiceStatus(id, status);
+                    if (response.success) {
+                        showNotification('Invoice status updated!', 'success');
+                        await loadAllData();
+                        modal.remove();
+                    }
+                } catch (error) {
+                    showNotification('Failed to update status: ' + error.message, 'error');
+                }
+            });
+
+            document.body.appendChild(modal);
+        }
+
+        async function deleteInvoice(id) {
+            if (confirm('Are you sure you want to delete this invoice?')) {
+                try {
+                    await apiService.deleteInvoice(id);
+                    showNotification('Invoice deleted successfully!', 'success');
+                    await loadAllData();
+                } catch (error) {
+                    showNotification('Failed to delete invoice: ' + error.message, 'error');
+                }
+            }
+        }
+
+        // Category functions
+        function showCreateCategoryForm() {
+            const modal = document.createElement('div');
+            modal.innerHTML = `
+                <div class="modal-overlay" onclick="this.parentElement.remove()">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <h3>🏷️ Add New Category</h3>
+                        <form id="category-form">
+                            <div class="form-group">
+                                <label for="category-name">Category Name *</label>
+                                <input type="text" id="category-name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="category-icon">Icon</label>
+                                <select id="category-icon" name="icon">
+                                    <option value="📝">📝 General</option>
+                                    <option value="🍽️">🍽️ Food</option>
+                                    <option value="🚗">🚗 Transport</option>
+                                    <option value="🛍️">🛍️ Shopping</option>
+                                    <option value="🎬">🎬 Entertainment</option>
+                                    <option value="💡">💡 Bills</option>
+                                    <option value="🏥">🏥 Healthcare</option>
+                                    <option value="✈️">✈️ Travel</option>
+                                    <option value="📚">📚 Education</option>
+                                    <option value="🏠">🏠 Home</option>
+                                    <option value="💼">💼 Business</option>
+                                    <option value="💅">💅 Personal Care</option>
+                                    <option value="🎁">🎁 Gifts</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="category-color">Color</label>
+                                <input type="color" id="category-color" name="color" value="#4CAF50">
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button type="submit" class="btn btn-primary">Add Category</button>
+                                <button type="button" onclick="this.closest('.modal-overlay').parentElement.remove()" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            modal.querySelector('#category-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await createCategory(e.target);
+                modal.remove();
+            });
+
+            document.body.appendChild(modal);
+        }
+
+        async function createCategory(form) {
+            try {
+                const formData = new FormData(form);
+                const category = {
+                    name: formData.get('name'),
+                    icon: formData.get('icon'),
+                    color: formData.get('color')
+                };
+
+                const response = await apiService.createCategory(category);
+                if (response.success) {
+                    showNotification('Category created successfully!', 'success');
+                    await loadAllData();
+                }
+            } catch (error) {
+                showNotification('Failed to create category: ' + error.message, 'error');
+            }
+        }
+
+        async function editCategory(id) {
+            const category = categories.find(c => c.id === id);
+            if (!category) return;
+
+            const modal = document.createElement('div');
+            modal.innerHTML = `
+                <div class="modal-overlay" onclick="this.parentElement.remove()">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <h3>✏️ Edit Category</h3>
+                        <form id="edit-category-form">
+                            <div class="form-group">
+                                <label for="edit-category-name">Category Name *</label>
+                                <input type="text" id="edit-category-name" name="name" value="${category.name}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-category-icon">Icon</label>
+                                <select id="edit-category-icon" name="icon">
+                                    <option value="📝" ${category.icon === '📝' ? 'selected' : ''}>📝 General</option>
+                                    <option value="🍽️" ${category.icon === '🍽️' ? 'selected' : ''}>🍽️ Food</option>
+                                    <option value="🚗" ${category.icon === '🚗' ? 'selected' : ''}>🚗 Transport</option>
+                                    <option value="🛍️" ${category.icon === '🛍️' ? 'selected' : ''}>🛍️ Shopping</option>
+                                    <option value="🎬" ${category.icon === '🎬' ? 'selected' : ''}>🎬 Entertainment</option>
+                                    <option value="💡" ${category.icon === '💡' ? 'selected' : ''}>💡 Bills</option>
+                                    <option value="🏥" ${category.icon === '🏥' ? 'selected' : ''}>🏥 Healthcare</option>
+                                    <option value="✈️" ${category.icon === '✈️' ? 'selected' : ''}>✈️ Travel</option>
+                                    <option value="📚" ${category.icon === '📚' ? 'selected' : ''}>📚 Education</option>
+                                    <option value="🏠" ${category.icon === '🏠' ? 'selected' : ''}>🏠 Home</option>
+                                    <option value="💼" ${category.icon === '💼' ? 'selected' : ''}>💼 Business</option>
+                                    <option value="💅" ${category.icon === '💅' ? 'selected' : ''}>💅 Personal Care</option>
+                                    <option value="🎁" ${category.icon === '🎁' ? 'selected' : ''}>🎁 Gifts</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-category-color">Color</label>
+                                <input type="color" id="edit-category-color" name="color" value="${category.color}">
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button type="submit" class="btn btn-primary">Update Category</button>
+                                <button type="button" onclick="this.closest('.modal-overlay').parentElement.remove()" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            modal.querySelector('#edit-category-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const formData = new FormData(e.target);
+                const updatedCategory = {
+                    name: formData.get('name'),
+                    icon: formData.get('icon'),
+                    color: formData.get('color')
+                };
+
+                try {
+                    const response = await apiService.updateCategory(id, updatedCategory);
+                    if (response.success) {
+                        showNotification('Category updated successfully!', 'success');
+                        await loadAllData();
+                        modal.remove();
+                    }
+                } catch (error) {
+                    showNotification('Failed to update category: ' + error.message, 'error');
+                }
+            });
+
+            document.body.appendChild(modal);
+        }
+
+        async function deleteCategory(id) {
+            if (confirm('Are you sure you want to delete this category?')) {
+                try {
+                    await apiService.deleteCategory(id);
+                    showNotification('Category deleted successfully!', 'success');
+                    await loadAllData();
+                } catch (error) {
+                    showNotification('Failed to delete category: ' + error.message, 'error');
+                }
+            }
+        }
+
+        // Report functions
+        async function generateReport() {
+            try {
+                const startDate = document.getElementById('report-start-date').value;
+                const endDate = document.getElementById('report-end-date').value;
+                
+                const response = await apiService.getExpenseReport(startDate, endDate);
+                if (response.success) {
+                    displayReportPreview(response.data);
+                }
+            } catch (error) {
+                showNotification('Failed to generate report: ' + error.message, 'error');
+            }
+        }
+
+        function displayReportPreview(reportData) {
+            const container = document.getElementById('report-preview');
+            const { summary, expenses, period } = reportData;
+            
+            container.innerHTML = `
+                <div class="report-preview">
+                    <h3>📊 Expense Report Preview</h3>
+                    <p><strong>Period:</strong> ${period.start_date} to ${period.end_date}</p>
+                    
+                    <div class="report-summary">
+                        <h4>Summary</h4>
+                        <p><strong>Total Expenses:</strong> ${summary.total_expenses}</p>
+                        <p><strong>Total Amount:</strong> ${formatCurrency(summary.total_amount)}</p>
+                        
+                        <h5>Category Breakdown:</h5>
+                        ${Object.entries(summary.category_breakdown).map(([category, amount]) => 
+                            `<p>${category}: ${formatCurrency(amount)}</p>`
+                        ).join('')}
+                        
+                        <h5>Currency Breakdown:</h5>
+                        ${Object.entries(summary.currency_breakdown).map(([currency, amount]) => 
+                            `<p>${currency}: ${formatCurrency(amount, currency)}</p>`
+                        ).join('')}
+                    </div>
+                    
+                    <div class="report-expenses">
+                        <h4>Recent Expenses (Last 10)</h4>
+                        ${expenses.slice(0, 10).map(expense => `
+                            <div style="border-bottom: 1px solid #eee; padding: 8px 0;">
+                                <strong>${expense.title}</strong> - ${formatCurrency(expense.amount, expense.currency)}
+                                <br><small>${expense.date} | ${expense.category || 'Uncategorized'}</small>
+                                ${expense.description ? `<br><em>${expense.description}</em>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function exportExpensesCSV() {
+            try {
+                const startDate = document.getElementById('report-start-date').value;
+                const endDate = document.getElementById('report-end-date').value;
+                
+                await apiService.exportExpensesCSV(startDate, endDate);
+                showNotification('Expenses exported successfully!', 'success');
+            } catch (error) {
+                showNotification('Failed to export expenses: ' + error.message, 'error');
+            }
+        }
+
+        async function exportClientsCSV() {
+            try {
+                await apiService.exportClientsCSV();
+                showNotification('Clients exported successfully!', 'success');
+            } catch (error) {
+                showNotification('Failed to export clients: ' + error.message, 'error');
+            }
+        }
+
+        async function emailReport() {
+            try {
+                const email = document.getElementById('report-email').value;
+                const startDate = document.getElementById('report-start-date').value;
+                const endDate = document.getElementById('report-end-date').value;
+                
+                if (!email) {
+                    showNotification('Please enter an email address', 'error');
+                    return;
+                }
+
+                const response = await apiService.sendExpenseReport(email, startDate, endDate);
+                if (response.success) {
+                    showNotification('Report sent successfully!', 'success');
+                    document.getElementById('report-email').value = '';
+                }
+            } catch (error) {
+                showNotification('Failed to send report: ' + error.message, 'error');
+            }
+        }
+
+        // Utility functions
+        function formatCurrency(amount, currency = 'USD') {
+            // Use current currency from currency manager if available
+            if (window.currencyManager && !currency) {
+                currency = currencyManager.currentCurrency;
+            }
+            
+            try {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: currency,
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(amount);
+            } catch (error) {
+                return `${currency} ${parseFloat(amount).toFixed(2)}`;
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notif => notif.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;font-size:18px;cursor:pointer;margin-left:10px;">&times;</button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function updateConnectionStatus(isOnline) {
+            const indicator = document.getElementById('status-indicator');
+            if (indicator) {
+                if (isOnline) {
+                    indicator.className = 'status-indicator status-online';
+                    indicator.innerHTML = '🟢 Online';
+                } else {
+                    indicator.className = 'status-indicator status-offline';
+                    indicator.innerHTML = '🔴 Offline';
+                }
+            }
+        }
+
+        async function showAdminSettings() {
+            console.log('🔧 Admin settings requested...');
+            console.log('Current user:', currentUser);
+            console.log('Is logged in:', isLoggedIn);
+            
+            if (window.settingsManager) {
+                await settingsManager.showSettingsPanel();
+            } else {
+                showNotification('Settings manager not loaded', 'error');
+            }
+        }
+
+        // Debug functions
+        async function testConnection() {
+            try {
+                const result = await apiService.testConnection();
+                document.getElementById('debug-output').innerHTML = result.success ? '✅ Connected' : '❌ Failed';
+                updateConnectionStatus(result.success);
+            } catch (error) {
+                document.getElementById('debug-output').innerHTML = '❌ Error: ' + error.message;
+                updateConnectionStatus(false);
+            }
+        }
+
+        async function testLogin() {
+            showLoginForm();
+        }
+
+        function testCurrency() {
+            if (window.currencyManager) {
+                                const formatted = currencyManager.formatCurrency(100, currencyManager.currentCurrency);
+                showNotification('Currency test: ' + formatted, 'info');
+            } else {
+                showNotification('Currency test: USD 100.00', 'info');
+            }
+        }
+
+        function toggleDebug() {
+            const panel = document.getElementById('debug-panel');
+            if (panel) {
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        // Check authentication status
+        function checkAuthStatus() {
+            const token = localStorage.getItem('authToken');
+            if (token) {
+                try {
+                    // Simple JWT decode (not verification)
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    
+                    // Check if token is expired
+                    if (payload.exp && payload.exp * 1000 < Date.now()) {
+                        localStorage.removeItem('authToken');
+                        return false;
+                    }
+                    
+                    currentUser = payload;
+                    isLoggedIn = true;
+                    
+                    // Make globally accessible
+                    window.currentUser = currentUser;
+                    window.isLoggedIn = isLoggedIn;
+                    
+                    return true;
+                } catch (error) {
+                    localStorage.removeItem('authToken');
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        // Currency form update helper
+        function updateCurrencyInForms() {
+            if (window.currencyManager) {
+                const expenseCurrencySelect = document.getElementById('expense-currency');
+                if (expenseCurrencySelect) {
+                    expenseCurrencySelect.value = currencyManager.currentCurrency;
+                }
+            }
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('🚀 DOM loaded, initializing app...');
+            
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('expense-date');
+            if (dateInput) {
+                dateInput.value = today;
+            }
+
+            // Set default report dates (last 30 days)
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            const startDateInput = document.getElementById('report-start-date');
+            const endDateInput = document.getElementById('report-end-date');
+            if (startDateInput) {
+                startDateInput.value = thirtyDaysAgo.toISOString().split('T')[0];
+            }
+            if (endDateInput) {
+                endDateInput.value = today;
+            }
+            
+            // Test API connection first
+            await testConnection();
+            
+            // Check if user is already logged in
+            const wasLoggedIn = checkAuthStatus();
+            
+            // Initialize app
+            setTimeout(async () => {
+                if (wasLoggedIn) {
+                    // Show app content and load data
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('app-content').style.display = 'block';
+                    document.getElementById('login-required').style.display = 'none';
+                    
+                    updateAuthUI();
+                    
+                    // Load current currency settings after login
+                    if (window.currencyManager) {
+                        await currencyManager.loadCurrentCurrency();
+                        updateCurrencyInForms();
+                    }
+                    
+                    await loadAllData();
+                    
+                    console.log('✅ App initialized with existing login');
+                } else {
+                    // Show login required
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('app-content').style.display = 'none';
+                    document.getElementById('login-required').style.display = 'block';
+                    updateAuthUI();
+                    
+                    console.log('✅ App initialized - login required');
+                }
+                
+                // Initialize forms after everything is loaded
+                initializeForms();
+                
+            }, 1000);
+        });
+
+        // Auto-refresh connection status
+        setInterval(async () => {
+            try {
+                const result = await apiService.testConnection();
+                updateConnectionStatus(result.success);
+            } catch (error) {
+                updateConnectionStatus(false);
+            }
+        }, 30000); // Check every 30 seconds
+
+        // Global error handler
+        window.addEventListener('error', function(e) {
+            console.error('Global error:', e.error);
+            showNotification('An error occurred: ' + e.error.message, 'error');
+        });
+
+        // Handle unhandled promise rejections
+        window.addEventListener('unhandledrejection', function(e) {
+            console.error('Unhandled promise rejection:', e.reason);
+            showNotification('Network error: ' + e.reason.message, 'error');
+        });
+
+        // Make functions globally available
+        window.showTab = showTab;
+        window.showLoginForm = showLoginForm;
+        window.showRegisterForm = showRegisterForm;
+        window.handleLogout = handleLogout;
+        window.editExpense = editExpense;
+        window.deleteExpense = deleteExpense;
+        window.editClient = editClient;
+        window.deleteClient = deleteClient;
+        window.showCreateInvoiceForm = showCreateInvoiceForm;
+        window.addInvoiceItem = addInvoiceItem;
+        window.removeInvoiceItem = removeInvoiceItem;
+        window.createInvoice = createInvoice;
+        window.viewInvoice = viewInvoice;
+        window.sendInvoiceEmail = sendInvoiceEmail;
+        window.updateInvoiceStatus = updateInvoiceStatus;
+        window.deleteInvoice = deleteInvoice;
+        window.showCreateCategoryForm = showCreateCategoryForm;
+        window.createCategory = createCategory;
+        window.editCategory = editCategory;
+        window.deleteCategory = deleteCategory;
+        window.generateReport = generateReport;
+        window.exportExpensesCSV = exportExpensesCSV;
+        window.exportClientsCSV = exportClientsCSV;
+        window.emailReport = emailReport;
+        window.testConnection = testConnection;
+        window.testLogin = testLogin;
+        window.testCurrency = testCurrency;
+        window.toggleDebug = toggleDebug;
+        window.showAdminSettings = showAdminSettings;
+        window.loadAllData = loadAllData;
+        window.updateCurrencyInForms = updateCurrencyInForms;
+        
+        // Make variables globally accessible for settings manager
+        window.currentUser = currentUser;
+        window.isLoggedIn = isLoggedIn;
+        window.expenses = expenses;
+        window.clients = clients;
+        window.invoices = invoices;
+        window.categories = categories;
+    </script>
+
+    
+<footer class="app-footer">
+  <div class="footer-content">
+    <span>Made with ❤️ by Anand Kumar</span>
+    <div class="footer-links">
+      <a href="https://github.com/your-repo" target="_blank">⭐ Star this repo</a>
+      <a href="https://github.com/your-repo/issues" target="_blank">🐛 Report Bug</a>
+      <a href="https://github.com/your-repo/issues" target="_blank">💡 Request Feature</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+.app-footer {
+  background: transparent;
+  padding: 20px;
+  text-align: center;
+  border-top: 1px solid #118082  transparent;
+  margin-top: auto;
+}
+
+.footer-links a {
+  margin: 0 15px;
+  text-decoration: none;
+  color: #167792;
+}
+</style>
+</body>
+</html>

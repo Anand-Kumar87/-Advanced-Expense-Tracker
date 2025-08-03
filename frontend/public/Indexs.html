@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack Pro - AI-Powered Accounting</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563EB">
+    
+    
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon" id="themeIcon"></i>
+    </button>
+
+    <!-- PWA Install Prompt -->
+    <div class="install-prompt" id="installPrompt">
+        <i class="fas fa-download"></i>
+        <span>Install FinTrack App for better experience</span>
+        <button class="install-btn" id="installBtn">Install</button>
+        <button class="install-btn" id="dismissInstall" style="background: transparent; color: white; border: 1px solid white;">Later</button>
+    </div>
+
+    <!-- Authentication Container -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fas fa-robot"></i>
+                    <h1>FinTrack Pro</h1>
+                </div>
+                <h2 class="auth-title" id="authTitle">Welcome Back</h2>
+                <p class="auth-subtitle" id="authSubtitle">Sign in to your AI-powered accounting platform</p>
+            </div>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="loginTab">Login</div>
+                <div class="auth-tab" id="registerTab">Register</div>
+            </div>
+
+            <!-- Login Form -->
+            <form class="auth-form active" id="loginForm">
+                <div id="loginAlert"></div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <div class="form-checkbox">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">Remember me</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form class="auth-form" id="registerForm">
+                <div id="registerAlert"></div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-input" id="registerFirstName" placeholder="First name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-input" id="registerLastName" placeholder="Last name" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="registerEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="registerPassword" placeholder="Create password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" class="form-input" id="registerConfirmPassword" placeholder="Confirm password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select class="form-select" id="registerRole" required>
+                        <option value="">Select Role</option>
+                        <option value="admin" id="adminOption">Admin</option>
+                        <option value="accountant">Accountant</option>
+                    </select>
+                </div>
+                <div class="form-checkbox">
+                    <input type="checkbox" id="agreeTerms" required>
+                    <label for="agreeTerms">I agree to the Terms and Conditions</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-user-plus"></i>
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-wrapper" id="appWrapper">
+        <div class="app-container">
+            <!-- Sidebar -->
+            <nav class="sidebar" id="sidebar">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    <h1>FinTrack Pro</h1>
+                </div>
+                
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <div class="nav-link active" data-section="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                            <span class="nav-badge" id="dashboardBadge">3</span>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" data-section="invoices">
+                            <i class="fas fa-file-invoice"></i>
+                            <span>Invoices</span>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" data-section="expenses">
+                            <i class="fas fa-receipt"></i>
+                            <span>Expenses</span>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" data-section="clients">
+                            <i class="fas fa-users"></i>
+                            <span>Clients</span>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" data-section="analytics">
+                            <i class="fas fa-chart-line"></i>
+                            <span>AI Analytics</span>
+                            <span class="nav-badge" style="background: var(--success-green);">AI</span>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" data-section="automation">
+                            <i class="fas fa-robot"></i>
+                            <span>Automation</span>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" data-section="reports">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Reports</span>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" data-section="gst">
+                            <i class="fas fa-calculator"></i>
+                            <span>GST Filing</span>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link" data-section="settings">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Header -->
+            <header class="header">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="search-bar">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" placeholder="Search with AI..." id="searchInput">
+                </div>
+                
+                <div class="header-actions">
+                    <div style="position: relative;">
+                        <button class="notification-btn" id="notificationBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notificationCount">5</span>
+                        </button>
+                        
+                        <div class="notifications-dropdown" id="notificationsDropdown">
+                            <div class="notifications-header">
+                                <span class="notifications-title">Notifications</span>
+                                <button class="read-all-btn" id="readAllBtn">Mark All Read</button>
+                            </div>
+                            <div id="notificationsList">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="position: relative;">
+                        <div class="user-profile" id="userProfile">
+                            <div class="avatar" id="userAvatar">JD</div>
+                            <div class="user-info">
+                                <h4 id="userName">John Doe</h4>
+                                <p id="userRole">Admin</p>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item" id="viewProfile">
+                                <i class="fas fa-user"></i>
+                                <span>Profile</span>
+                            </div>
+                            <div class="dropdown-item" id="accountSettings">
+                                <i class="fas fa-cog"></i>
+                                <span>Account Settings</span>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <div class="dropdown-item" id="logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Dashboard Section -->
+                <div class="page-section active" id="dashboard">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">AI-Powered Dashboard</h1>
+                            <p class="page-subtitle">Your intelligent financial insights at a glance</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-secondary" id="toggleFilters">
+                                <i class="fas fa-filter"></i>
+                                Advanced Filters
+                            </button>
+                            <div class="export-dropdown">
+                                <button class="btn btn-primary" id="exportBtn">
+                                    <i class="fas fa-download"></i>
+                                    Export
+                                </button>
+                                <div class="export-options" id="exportOptions">
+                                    <div class="export-option" data-format="csv">
+                                        <i class="fas fa-file-csv"></i>
+                                        Export CSV
+                                    </div>
+                                    <div class="export-option" data-format="excel">
+                                        <i class="fas fa-file-excel"></i>
+                                        Export Excel
+                                    </div>
+                                    <div class="export-option" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i>
+                                        Export PDF
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Filters Panel -->
+                    <div class="filters-panel" id="filtersPanel">
+                        <div class="filters-grid">
+                            <div class="filter-group">
+                                <label class="filter-label">Date Range</label>
+                                <select class="filter-input" id="dateRangeFilter">
+                                    <option value="today">Today</option>
+                                    <option value="week">This Week</option>
+                                    <option value="month" selected>This Month</option>
+                                    <option value="quarter">This Quarter</option>
+                                    <option value="year">This Year</option>
+                                    <option value="custom">Custom Range</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label class="filter-label">Client</label>
+                                <select class="filter-input" id="clientFilter">
+                                    <option value="">All Clients</option>
+                                    <!-- Will be populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label class="filter-label">Status</label>
+                                <select class="filter-input" id="statusFilter">
+                                    <option value="">All Status</option>
+                                    <option value="paid">Paid</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="overdue">Overdue</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label class="filter-label">Amount Range</label>
+                                <input type="number" class="filter-input" id="amountMinFilter" placeholder="Min Amount">
+                            </div>
+                            <div class="filter-group">
+                                <label class="filter-label">&nbsp;</label>
+                                <input type="number" class="filter-input" id="amountMaxFilter" placeholder="Max Amount">
+                            </div>
+                            <div class="filter-group">
+                                <label class="filter-label">&nbsp;</label>
+                                <button class="btn btn-primary" id="applyFilters">Apply Filters</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Analytics Cards -->
+                    <div class="analytics-grid">
+                        <div class="analytics-card neuro-card">
+                            <div class="analytics-title">
+                                <i class="fas fa-brain"></i>
+                                Cash Flow Prediction
+                            </div>
+                            <div class="analytics-value" id="cashFlowPrediction">+15.2%</div>
+                            <div class="analytics-trend trend-up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>AI predicts 15.2% growth next month</span>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card neuro-card">
+                            <div class="analytics-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Risk Assessment
+                            </div>
+                            <div class="analytics-value" id="riskScore" style="color: var(--warning-orange);">Medium</div>
+                            <div class="analytics-trend">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>2 invoices at risk of non-payment</span>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card neuro-card">
+                            <div class="analytics-title">
+                                <i class="fas fa-lightbulb"></i>
+                                AI Recommendations
+                            </div>
+                            <div class="analytics-value" id="recommendationCount">3</div>
+                            <div class="analytics-trend">
+                                <i class="fas fa-magic"></i>
+                                <span>New cost-saving opportunities found</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Cards -->
+                    <div class="metrics-grid">
+                        <div class="metric-card neuro-card">
+                            <div class="update-indicator" id="revenueIndicator"></div>
+                            <div class="metric-header">
+                                <span class="metric-title">Total Revenue</span>
+                                <div class="metric-icon revenue">
+                                    <i class="fas fa-arrow-trend-up"></i>
+                                </div>
+                            </div>
+                            <div class="metric-value" id="totalRevenue">$0</div>
+                            <div class="metric-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+12.5% from last month</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card neuro-card">
+                            <div class="update-indicator" id="invoicesIndicator"></div>
+                            <div class="metric-header">
+                                <span class="metric-title">Outstanding Invoices</span>
+                                <div class="metric-icon invoices">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </div>
+                            </div>
+                            <div class="metric-value" id="outstandingInvoices">$0</div>
+                            <div class="metric-change negative">
+                                <i class="fas fa-arrow-down"></i>
+                                <span>-3.2% from last month</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card neuro-card">
+                            <div class="update-indicator" id="expensesIndicator"></div>
+                            <div class="metric-header">
+                                <span class="metric-title">Monthly Expenses</span>
+                                <div class="metric-icon expenses">
+                                    <i class="fas fa-credit-card"></i>
+                                </div>
+                            </div>
+                            <div class="metric-value" id="monthlyExpenses">$0</div>
+                            <div class="metric-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+8.1% from last month</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card neuro-card">
+                            <div class="update-indicator" id="profitIndicator"></div>
+                            <div class="metric-header">
+                                <span class="metric-title">Profit Margin</span>
+                                <div class="metric-icon profit">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                            </div>
+                            <div class="metric-value" id="profitMargin">0%</div>
+                            <div class="metric-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+5.3% from last month</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Grid -->
+                    <div class="content-grid">
+                        <!-- Cash Flow Chart -->
+                        <div class="chart-container neuro-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">AI-Enhanced Cash Flow Analysis</h3>
+                                <div class="update-indicator" id="chartIndicator"></div>
+                            </div>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="cashFlowChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="neuro-card" style="padding: 24px;">
+                            <h3 style="margin-bottom: 20px;">Quick Actions</h3>
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <button class="btn btn-primary" id="quickCreateInvoice">
+                                    <i class="fas fa-plus"></i>
+                                    Create Invoice
+                                </button>
+                                <button class="btn btn-secondary" id="quickAddExpense">
+                                    <i class="fas fa-minus"></i>
+                                    Add Expense
+                                </button>
+                                <button class="btn btn-secondary" id="quickAddClient">
+                                    <i class="fas fa-user-plus"></i>
+                                    New Client
+                                </button>
+                                <button class="btn btn-success" id="aiInsightsBtn">
+                                    <i class="fas fa-brain"></i>
+                                    AI Insights
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Recent Transactions -->
+                    <div class="data-table-container">
+                        <div class="table-header">
+                            <h3 class="table-title">Recent Transactions</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-secondary" id="bulkSelectBtn">
+                                    <i class="fas fa-check-square"></i>
+                                    Bulk Select
+                                </button>
+                                <button class="btn btn-secondary" id="viewAllTransactions">View All</button>
+                            </div>
+                        </div>
+
+                        <!-- Bulk Actions Bar -->
+                        <div class="bulk-actions" id="bulkActions">
+                            <span class="bulk-count" id="bulkCount">0 selected</span>
+                            <button class="bulk-btn" id="bulkDelete">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </button>
+                            <button class="bulk-btn" id="bulkExport">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                            <button class="bulk-btn" id="bulkEmail">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </button>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <input type="checkbox" class="table-checkbox" id="selectAll">
+                                    </th>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Type</th>
+                                    <th>Client</th>
+                                    <th>Amount</th>
+                                    <th>AI Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentTransactions">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- AI Analytics Section -->
+                <div class="page-section" id="analytics">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">AI Analytics & Insights</h1>
+                            <p class="page-subtitle">Machine learning powered financial intelligence</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="generateInsights">
+                                <i class="fas fa-brain"></i>
+                                Generate AI Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- AI Insights Grid -->
+                    <div class="analytics-grid">
+                        <div class="analytics-card neuro-card">
+                            <div class="analytics-title">
+                                <i class="fas fa-chart-line"></i>
+                                Revenue Forecast (Next 6 Months)
+                            </div>
+                            <div style="height: 200px; margin-top: 16px;">
+                                <canvas id="revenueForecastChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card neuro-card">
+                            <div class="analytics-title">
+                                <i class="fas fa-users"></i>
+                                Client Risk Analysis
+                            </div>
+                            <div id="clientRiskList" style="margin-top: 16px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border);">
+                                    <span>ABC Corp</span>
+                                    <span class="status-badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-green);">Low Risk</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border);">
+                                    <span>XYZ Ltd</span>
+                                    <span class="status-badge" style="background: rgba(245, 158, 11, 0.1); color: var(--warning-orange);">Medium Risk</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0;">
+                                    <span>StartupCo</span>
+                                    <span class="status-badge" style="background: rgba(239, 68, 68, 0.1); color: var(--error-red);">High Risk</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card neuro-card">
+                            <div class="analytics-title">
+                                <i class="fas fa-lightbulb"></i>
+                                AI Recommendations
+                            </div>
+                            <div id="aiRecommendations" style="margin-top: 16px;">
+                                <div style="padding: 12px; background: var(--background); border-radius: 8px; margin-bottom: 8px;">
+                                    <div style="font-weight: 600; margin-bottom: 4px;">
+                                        <i class="fas fa-clock" style="color: var(--warning-orange);"></i>
+                                        Payment Delay Alert
+                                    </div>
+                                    <div style="font-size: 14px; color: var(--text-secondary);">
+                                        Send reminder to XYZ Ltd for Invoice #INV-002 (overdue by 3 days)
+                                    </div>
+                                </div>
+                                <div style="padding: 12px; background: var(--background); border-radius: 8px; margin-bottom: 8px;">
+                                    <div style="font-weight: 600; margin-bottom: 4px;">
+                                        <i class="fas fa-chart-line" style="color: var(--success-green);"></i>
+                                        Growth Opportunity
+                                    </div>
+                                    <div style="font-size: 14px; color: var(--text-secondary);">
+                                        Consider increasing rates for ABC Corp based on payment history
+                                    </div>
+                                </div>
+                                <div style="padding: 12px; background: var(--background); border-radius: 8px;">
+                                    <div style="font-weight: 600; margin-bottom: 4px;">
+                                        <i class="fas fa-piggy-bank" style="color: var(--primary-blue);"></i>
+                                        Cost Optimization
+                                    </div>
+                                    <div style="font-size: 14px; color: var(--text-secondary);">
+                                        Software expenses increased by 15% - review subscriptions
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card neuro-card">
+                            <div class="analytics-title">
+                                <i class="fas fa-money-bill-trend-up"></i>
+                                Cash Flow Prediction
+                            </div>
+                            <div style="height: 200px; margin-top: 16px;">
+                                <canvas id="cashFlowPredictionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Automation Section -->
+                <div class="page-section" id="automation">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Automation Center</h1>
+                            <p class="page-subtitle">Automate your financial workflows</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="createAutomation">
+                                <i class="fas fa-plus"></i>
+                                Create Automation
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Automation Cards -->
+                    <div class="automation-card neuro-card">
+                        <div class="automation-header">
+                            <div class="automation-title">
+                                <i class="fas fa-envelope"></i>
+                                Payment Reminders
+                            </div>
+                            <div class="automation-toggle active" id="paymentReminders">
+                            </div>
+                        </div>
+                        <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                            Automatically send payment reminders 3 days before due date and follow-ups for overdue invoices.
+                        </p>
+                        <div style="display: flex; gap: 16px; font-size: 14px;">
+                            <div>
+                                <strong>Trigger:</strong> 3 days before due date
+                            </div>
+                            <div>
+                                <strong>Action:</strong> Send email reminder
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="automation-card neuro-card">
+                        <div class="automation-header">
+                            <div class="automation-title">
+                                <i class="fas fa-sync"></i>
+                                Recurring Invoices
+                            </div>
+                            <div class="automation-toggle" id="recurringInvoices">
+                            </div>
+                        </div>
+                        <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                            Generate and send recurring invoices automatically for subscription-based clients.
+                        </p>
+                        <div style="display: flex; gap: 16px; font-size: 14px;">
+                            <div>
+                                <strong>Frequency:</strong> Monthly
+                            </div>
+                            <div>
+                                <strong>Clients:</strong> 2 active subscriptions
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="automation-card neuro-card">
+                        <div class="automation-header">
+                            <div class="automation-title">
+                                <i class="fas fa-robot"></i>
+                                AI Expense Categorization
+                            </div>
+                            <div class="automation-toggle active" id="expenseAI">
+                            </div>
+                        </div>
+                        <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                            Automatically categorize expenses using AI based on description and vendor.
+                        </p>
+                        <div style="display: flex; gap: 16px; font-size: 14px;">
+                            <div>
+                                <strong>Accuracy:</strong> 94.5%
+                            </div>
+                            <div>
+                                <strong>Categories:</strong> 12 active
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="automation-card neuro-card">
+                        <div class="automation-header">
+                            <div class="automation-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Weekly Reports
+                            </div>
+                            <div class="automation-toggle active" id="weeklyReports">
+                            </div>
+                        </div>
+                        <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                            Generate and email weekly financial summary reports every Monday morning.
+                        </p>
+                        <div style="display: flex; gap: 16px; font-size: 14px;">
+                            <div>
+                                <strong>Schedule:</strong> Every Monday 9:00 AM
+                            </div>
+                            <div>
+                                <strong>Recipients:</strong> Admin + Accountant
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Invoices Section -->
+                <div class="page-section" id="invoices">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Smart Invoices</h1>
+                            <p class="page-subtitle">AI-powered invoice management with automation</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-secondary" id="bulkInvoiceActions">
+                                <i class="fas fa-tasks"></i>
+                                Bulk Actions
+                            </button>
+                            <button class="btn btn-primary" id="createInvoiceBtn">
+                                <i class="fas fa-plus"></i>
+                                Create Invoice
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="data-table-container">
+                        <div class="table-header">
+                            <h3 class="table-title">Invoice Management</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-secondary" id="invoiceFilters">
+                                    <i class="fas fa-filter"></i>
+                                    Filters
+                                </button>
+                                <div class="export-dropdown">
+                                    <button class="btn btn-secondary" id="invoiceExport">
+                                        <i class="fas fa-download"></i>
+                                        Export
+                                    </button>
+                                    <div class="export-options">
+                                        <div class="export-option" data-format="csv">
+                                            <i class="fas fa-file-csv"></i>
+                                            Export CSV
+                                        </div>
+                                        <div class="export-option" data-format="excel">
+                                            <i class="fas fa-file-excel"></i>
+                                            Export Excel
+                                        </div>
+                                        <div class="export-option" data-format="pdf">
+                                            <i class="fas fa-file-pdf"></i>
+                                            Export PDF
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <input type="checkbox" class="table-checkbox" id="selectAllInvoices">
+                                    </th>
+                                    <th>Invoice #</th>
+                                    <th>Client</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th>AI Risk</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoicesTable">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Enhanced Expenses Section -->
+                <div class="page-section" id="expenses">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Smart Expenses</h1>
+                            <p class="page-subtitle">AI-categorized expense tracking with insights</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-secondary" id="receiptScan">
+                                <i class="fas fa-camera"></i>
+                                Scan Receipt
+                            </button>
+                            <button class="btn btn-primary" id="addExpenseBtn">
+                                <i class="fas fa-plus"></i>
+                                Add Expense
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <input type="checkbox" class="table-checkbox" id="selectAllExpenses">
+                                    </th>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>AI Confidence</th>
+                                    <th>Receipt</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesTable">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Enhanced Clients Section -->
+                <div class="page-section" id="clients">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Client Intelligence</h1>
+                            <p class="page-subtitle">AI-powered client insights and relationship management</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-secondary" id="clientInsights">
+                                <i class="fas fa-brain"></i>
+                                AI Insights
+                            </button>
+                            <button class="btn btn-primary" id="addClientBtn">
+                                <i class="fas fa-plus"></i>
+                                Add Client
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <input type="checkbox" class="table-checkbox" id="selectAllClients">
+                                    </th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Company</th>
+                                    <th>Total Invoiced</th>
+                                    <th>Payment Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientsTable">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Enhanced Reports Section -->
+                <div class="page-section" id="reports">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">AI-Enhanced Reports</h1>
+                            <p class="page-subtitle">Intelligent financial reporting with predictive analytics</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-secondary" id="scheduleReport">
+                                <i class="fas fa-clock"></i>
+                                Schedule Report
+                            </button>
+                            <button class="btn btn-primary" id="exportPdfBtn">
+                                <i class="fas fa-download"></i>
+                                Export PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px;" id="reportsContainer">
+                        <div class="neuro-card chart-container">
+                            <h3 style="margin-bottom: 16px;">AI Profit & Loss Forecast</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="profitLossChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="neuro-card chart-container">
+                            <h3 style="margin-bottom: 16px;">Revenue by Client</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="neuro-card chart-container">
+                            <h3 style="margin-bottom: 16px;">Smart Expense Categories</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="expenseCategoryChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="neuro-card chart-container">
+                            <h3 style="margin-bottom: 16px;">Predictive Monthly Trends</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="monthlyTrendsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GST Filing Section -->
+                <div class="page-section" id="gst">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Smart GST Filing</h1>
+                            <p class="page-subtitle">AI-assisted GST compliance and filing</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-secondary" id="gstAudit">
+                                <i class="fas fa-search"></i>
+                                AI Audit
+                            </button>
+                            <button class="btn btn-primary" id="generateReturnBtn">
+                                <i class="fas fa-file-alt"></i>
+                                Generate Return
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 32px;">
+                        <div class="neuro-card" style="padding: 24px;">
+                            <h3>Current Quarter Status</h3>
+                            <div style="margin: 20px 0;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>Progress</span>
+                                    <span>85%</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px;">
+                                    <div style="width: 85%; height: 100%; background: var(--success-green); border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            <p style="color: var(--text-secondary);">Due: August 20, 2025</p>
+                        </div>
+
+                        <div class="neuro-card" style="padding: 24px;">
+                            <h3>AI-Calculated GST Summary</h3>
+                            <div style="margin-top: 20px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                    <span>Input Tax Credit:</span>
+                                    <span style="font-weight: 600;" id="inputTaxCredit">$2,340</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                    <span>Output Tax:</span>
+                                    <span style="font-weight: 600;" id="outputTax">$3,890</span>
+                                </div>
+                                <hr style="margin: 12px 0; border: none; height: 1px; background: var(--border);">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="font-weight: 600;">Net Payable:</span>
+                                    <span style="font-weight: 600; color: var(--error-red);" id="netPayable">$1,550</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="neuro-card" style="padding: 24px;">
+                            <h3>AI Compliance Check</h3>
+                            <div style="margin-top: 20px;">
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                    <i class="fas fa-check-circle" style="color: var(--success-green); font-size: 18px;"></i>
+                                    <span>All invoices compliant</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                    <i class="fas fa-exclamation-triangle" style="color: var(--warning-orange); font-size: 18px;"></i>
+                                    <span>2 expenses need review</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <i class="fas fa-info-circle" style="color: var(--primary-blue); font-size: 18px;"></i>
+                                    <span>Ready for filing</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GST Returns History -->
+                    <div class="neuro-card" style="padding: 24px;">
+                        <h3 style="margin-bottom: 20px;">Previous Returns</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Period</th>
+                                    <th>Return Type</th>
+                                    <th>Filed Date</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                    <th>AI Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gstReturnsTable">
+                                <tr>
+                                    <td>Q2 2025</td>
+                                    <td>GSTR-3B</td>
+                                    <td>July 20, 2025</td>
+                                    <td><span class="status-badge status-paid">Filed</span></td>
+                                    <td>$1,200</td>
+                                    <td><span style="color: var(--success-green);">98%</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="downloadGSTReturn('Q2-2025', 'GSTR-3B')">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="viewGSTReturn('Q2-2025')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Q1 2025</td>
+                                    <td>GSTR-3B</td>
+                                    <td>April 20, 2025</td>
+                                    <td><span class="status-badge status-paid">Filed</span></td>
+                                    <td>$980</td>
+                                    <td><span style="color: var(--success-green);">95%</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="downloadGSTReturn('Q1-2025', 'GSTR-3B')">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="viewGSTReturn('Q1-2025')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Enhanced Settings Section -->
+                <div class="page-section" id="settings">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Settings</h1>
+                            <p class="page-subtitle">Configure your AI-powered accounting preferences</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-secondary" id="backupSettings">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                Backup Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-nav">
+                        <div class="settings-tab active" data-tab="profile">Profile</div>
+                        <div class="settings-tab" data-tab="company">Company</div>
+                        <div class="settings-tab" data-tab="billing">Billing</div>
+                        <div class="settings-tab" data-tab="security">Security</div>
+                        <div class="settings-tab" data-tab="preferences">Preferences</div>
+                        <div class="settings-tab" data-tab="ai">AI Settings</div>
+                    </div>
+
+                    <!-- Profile Settings -->
+                    <div class="settings-section active" id="profile-settings">
+                        <div class="settings-card neuro-card">
+                            <h3>Personal Information</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-input" id="firstName" value="John">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-input" id="lastName" value="Doe">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-input" id="email" value="john.doe@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-input" id="phone" value="+1 (555) 123-4567">
+                            </div>
+                            <button class="btn btn-primary" id="saveProfile">Save Changes</button>
+                        </div>
+                    </div>
+
+                    <!-- Company Settings -->
+                    <div class="settings-section" id="company-settings">
+                        <div class="settings-card neuro-card">
+                            <h3>Company Details</h3>
+                            <div class="form-group">
+                                <label class="form-label">Company Name</label>
+                                <input type="text" class="form-input" id="companyName" value="FinTrack Solutions">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tax ID</label>
+                                <input type="text" class="form-input" id="taxId" value="123-45-6789">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Address</label>
+                                <textarea class="form-input" id="address" rows="3">123 Business St, Suite 100, City, State 12345</textarea>
+                            </div>
+                            <button class="btn btn-primary" id="saveCompany">Save Changes</button>
+                        </div>
+                    </div>
+
+                    <!-- Billing Settings -->
+                    <div class="settings-section" id="billing-settings">
+                        <div class="settings-card neuro-card">
+                            <h3>Billing Information</h3>
+                            <div class="form-group">
+                                <label class="form-label">Current Plan</label>
+                                <input type="text" class="form-input" value="Professional Plan with AI" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Billing Email</label>
+                                <input type="email" class="form-input" id="billingEmail" value="billing@example.com">
+                            </div>
+                            <button class="btn btn-primary">Update Billing</button>
+                        </div>
+                    </div>
+
+                    <!-- Security Settings -->
+                    <div class="settings-section" id="security-settings">
+                        <div class="settings-card neuro-card">
+                            <h3>Security & Privacy</h3>
+                            <div class="form-group">
+                                <label class="form-label">Current Password</label>
+                                <input type="password" class="form-input" id="currentPassword">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">New Password</label>
+                                <input type="password" class="form-input" id="newPassword">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Confirm New Password</label>
+                                <input type="password" class="form-input" id="confirmPassword">
+                            </div>
+                            <div style="margin: 20px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <span>Two-Factor Authentication</span>
+                                    <div class="automation-toggle" id="twoFactorAuth"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>Login Notifications</span>
+                                    <div class="automation-toggle active" id="loginNotifications"></div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="changePassword">Update Security</button>
+                        </div>
+                    </div>
+
+                    <!-- Preferences Settings -->
+                    <div class="settings-section" id="preferences-settings">
+                        <div class="settings-card neuro-card">
+                            <h3>Application Preferences</h3>
+                            <div class="form-group">
+                                <label class="form-label">Currency</label>
+                                <select class="form-select" id="currency">
+                                    <option value="USD">USD ($)</option>
+                                    <option value="EUR">EUR (€)</option>
+                                    <option value="GBP">GBP (£)</option>
+                                    <option value="INR">INR (₹)</option>
+                                    <option value="JPY">JPY (¥)</option>
+                                    <option value="CAD">CAD (C$)</option>
+                                    <option value="AUD">AUD (A$)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date Format</label>
+                                <select class="form-select" id="dateFormat">
+                                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Time Zone</label>
+                                <select class="form-select" id="timezone">
+                                    <option value="PST">Pacific Standard Time</option>
+                                    <option value="EST">Eastern Standard Time</option>
+                                    <option value="CST">Central Standard Time</option>
+                                    <option value="IST">Indian Standard Time</option>
+                                    <option value="UTC">UTC</option>
+                                </select>
+                            </div>
+                            <div style="margin: 20px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <span>Dark Mode</span>
+                                    <div class="automation-toggle" id="darkModeToggle"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>Email Notifications</span>
+                                    <div class="automation-toggle active" id="emailNotifications"></div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="savePreferences">Save Preferences</button>
+                        </div>
+                    </div>
+
+                    <!-- AI Settings -->
+                    <div class="settings-section" id="ai-settings">
+                        <div class="settings-card neuro-card">
+                            <h3>AI Configuration</h3>
+                            <div style="margin: 20px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                    <div>
+                                        <span style="font-weight: 600;">AI Insights</span>
+                                        <p style="font-size: 14px; color: var(--text-secondary); margin: 4px 0;">Generate AI-powered financial insights and recommendations</p>
+                                    </div>
+                                    <div class="automation-toggle active" id="aiInsights"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                    <div>
+                                        <span style="font-weight: 600;">Auto Categorization</span>
+                                        <p style="font-size: 14px; color: var(--text-secondary); margin: 4px 0;">Automatically categorize expenses using AI</p>
+                                    </div>
+                                    <div class="automation-toggle active" id="autoCategorization"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                    <div>
+                                        <span style="font-weight: 600;">Risk Assessment</span>
+                                        <p style="font-size: 14px; color: var(--text-secondary); margin: 4px 0;">AI-powered client risk analysis</p>
+                                    </div>
+                                    <div class="automation-toggle active" id="riskAssessment"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <span style="font-weight: 600;">Predictive Analytics</span>
+                                        <p style="font-size: 14px; color: var(--text-secondary); margin: 4px 0;">Cash flow and revenue forecasting</p>
+                                    </div>
+                                    <div class="automation-toggle active" id="predictiveAnalytics"></div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="saveAISettings">Save AI Settings</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- App Footer -->
+            <footer class="app-footer">
+                <p class="footer-text">
+                    Enhanced FinTrack Pro built by <a href="#" class="footer-link">Anand Kumar</a> with AI & ❤️
+                </p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+
+    <!-- Status Change Dropdown -->
+    <div class="status-dropdown" id="statusDropdown">
+        <div class="status-option" data-status="paid">Paid</div>
+        <div class="status-option" data-status="pending">Pending</div>
+        <div class="status-option" data-status="overdue">Overdue</div>
+        <div class="status-option" data-status="draft">Draft</div>
+    </div>
+
+    <!-- AI Assistant -->
+    <div class="ai-assistant">
+        <button class="ai-chat-btn" id="aiChatBtn">
+            <i class="fas fa-robot"></i>
+        </button>
+        
+        <div class="ai-chat-panel" id="aiChatPanel">
+            <div class="ai-chat-header">
+                <i class="fas fa-robot" style="color: var(--primary-blue);"></i>
+                <span style="font-weight: 600;">FinTrack AI Assistant</span>
+                <button style="background: none; border: none; cursor: pointer; color: var(--text-muted);" onclick="closeAIChat()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="ai-chat-messages" id="aiChatMessages">
+                <div class="ai-message ai">
+                    👋 Hello! I'm your FinTrack AI Assistant. I can help you with:
+                    <br>• Financial insights and analysis
+                    <br>• Invoice and expense management
+                    <br>• Cash flow predictions
+                    <br>• GST compliance questions
+                    <br><br>What would you like to know?
+                </div>
+            </div>
+            
+            <div class="ai-chat-input">
+                <input type="text" placeholder="Ask me anything..." id="aiChatInput">
+                <button class="btn btn-primary" style="padding: 8px 12px;" id="aiSendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Modals - All modals from previous code with enhanced features -->
+    <!-- Create Invoice Modal -->
+    <div class="modal" id="invoiceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="invoiceModalTitle">Create New Invoice</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="invoiceForm">
+                <input type="hidden" id="invoiceId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Client</label>
+                        <select class="form-select" id="invoiceClient" required>
+                            <option value="">Select Client</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Invoice Date</label>
+                        <input type="date" class="form-input" id="invoiceDate" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-input" id="invoiceDueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount</label>
+                        <input type="number" class="form-input" id="invoiceAmount" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-input" id="invoiceDescription" rows="3" required></textarea>
+                </div>
+                <div style="background: var(--background); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <i class="fas fa-robot" style="color: var(--primary-blue);"></i>
+                        <span style="font-weight: 600; font-size: 14px;">AI Recommendations</span>
+                    </div>
+                    <div id="invoiceAIRecommendations" style="font-size: 14px; color: var(--text-secondary);">
+                        Based on this client's payment history, consider offering 2% early payment discount.
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="invoiceSubmitBtn">Create Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Expense Modal -->
+    <div class="modal" id="expenseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="expenseModalTitle">Add New Expense</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="expenseForm">
+                <input type="hidden" id="expenseId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="expenseDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount</label>
+                        <input type="number" class="form-input" id="expenseAmount" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" id="expenseCategory" required>
+                            <option value="">AI will suggest...</option>
+                            <option value="Office Supplies">Office Supplies</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Software">Software</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Vendor</label>
+                        <input type="text" class="form-input" id="expenseVendor" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-input" id="expenseDescription" rows="3" required placeholder="AI will analyze and categorize..."></textarea>
+                </div>
+                <div style="background: var(--background); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <i class="fas fa-brain" style="color: var(--success-green);"></i>
+                        <span style="font-weight: 600; font-size: 14px;">AI Category Suggestion</span>
+                        <span style="background: var(--success-green); color: white; padding: 2px 6px; border-radius: 10px; font-size: 10px;">95% Confidence</span>
+                    </div>
+                    <div id="expenseAISuggestion" style="font-size: 14px; color: var(--text-secondary);">
+                        Based on description, this looks like a "Software" expense.
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="expenseSubmitBtn">Add Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Client Modal -->
+    <div class="modal" id="clientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="clientModalTitle">Add New Client</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="clientForm">
+                <input type="hidden" id="clientId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-input" id="clientFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-input" id="clientLastName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="clientEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-input" id="clientPhone">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Company</label>
+                    <input type="text" class="form-input" id="clientCompany">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <textarea class="form-input" id="clientAddress" rows="3"></textarea>
+                </div>
+                <div style="background: var(--background); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <i class="fas fa-chart-line" style="color: var(--primary-blue);"></i>
+                        <span style="font-weight: 600; font-size: 14px;">AI Risk Assessment</span>
+                    </div>
+                    <div id="clientRiskAssessment" style="font-size: 14px; color: var(--text-secondary);">
+                        New client - no payment history available. Start with standard payment terms.
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="clientSubmitBtn">Add Client</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- All Transactions Modal -->
+    <div class="modal" id="allTransactionsModal" style="display: none;">
+        <div class="modal-content" style="max-width: 90%; width: 1200px;">
+            <div class="modal-header">
+                <h2 class="modal-title">All Transactions</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            
+            <div style="display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;">
+                <div style="display: flex; flex-direction: column;">
+                    <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Date From</label>
+                    <input type="date" style="padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: var(--card-bg); color: var(--text-primary);" id="dateFrom">
+                </div>
+                <div style="display: flex; flex-direction: column;">
+                    <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Date To</label>
+                    <input type="date" style="padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: var(--card-bg); color: var(--text-primary);" id="dateTo">
+                </div>
+                <div style="display: flex; flex-direction: column;">
+                    <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Type</label>
+                    <select style="padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: var(--card-bg); color: var(--text-primary);" id="typeFilter">
+                        <option value="">All Types</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+                <div style="display: flex; flex-direction: column;">
+                    <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Amount Range</label>
+                    <input type="number" style="padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: var(--card-bg); color: var(--text-primary);" id="amountMin" placeholder="Min">
+                </div>
+                <div style="display: flex; flex-direction: column;">
+                    <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">&nbsp;</label>
+                    <input type="number" style="padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: var(--card-bg); color: var(--text-primary);" id="amountMax" placeholder="Max">
+                </div>
+                <div style="display: flex; flex-direction: column;">
+                    <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">&nbsp;</label>
+                    <button class="btn btn-primary" id="applyTransactionFilters">Apply Filters</button>
+                </div>
+            </div>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Type</th>
+                        <th>Client/Vendor</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>AI Score</th>
+                    </tr>
+                </thead>
+                <tbody id="allTransactionsTable">
+                    <!-- Will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- GST Return Generation Modal -->
+    <div class="modal" id="gstReturnModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2 class="modal-title">AI-Powered GST Return Generation</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div style="max-height: 60vh; overflow-y: auto;">
+                <form id="gstReturnForm">
+                    <div style="margin-bottom: 24px; padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--background);">
+                        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--primary-blue);">Return Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Return Period</label>
+                                <select class="form-select" id="returnPeriod" required>
+                                    <option value="">Select Period</option>
+                                    <option value="Q3-2025">Q3 2025 (Jul-Sep)</option>
+                                    <option value="Q2-2025">Q2 2025 (Apr-Jun)</option>
+                                    <option value="Q1-2025">Q1 2025 (Jan-Mar)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Return Type</label>
+                                <select class="form-select" id="returnType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="GSTR-3B">GSTR-3B (Monthly)</option>
+                                    <option value="GSTR-1">GSTR-1 (Monthly)</option>
+                                    <option value="GSTR-2A">GSTR-2A (Monthly)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 24px; padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--background);">
+                        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--primary-blue);">AI-Calculated Sales Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Taxable Sales (18%)</label>
+                                <input type="number" class="form-input" id="taxableSales18" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Taxable Sales (12%)</label>
+                                <input type="number" class="form-input" id="taxableSales12" step="0.01" value="0">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Taxable Sales (5%)</label>
+                                <input type="number" class="form-input" id="taxableSales5" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exempt Sales</label>
+                                <input type="number" class="form-input" id="exemptSales" step="0.01" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 24px; padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--background);">
+                        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--primary-blue);">AI-Analyzed Purchase Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Taxable Purchases (18%)</label>
+                                <input type="number" class="form-input" id="taxablePurchases18" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Taxable Purchases (12%)</label>
+                                <input type="number" class="form-input" id="taxablePurchases12" step="0.01" value="0">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Taxable Purchases (5%)</label>
+                                <input type="number" class="form-input" id="taxablePurchases5" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exempt Purchases</label>
+                                <input type="number" class="form-input" id="exemptPurchases" step="0.01" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 24px; padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--background);">
+                        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--primary-blue);">
+                            <i class="fas fa-robot"></i>
+                            AI Tax Summary
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 20px;">
+                            <div style="padding: 16px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border);">
+                                <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">Output Tax</div>
+                                <div style="font-size: 18px; font-weight: 600; color: var(--text-primary);" id="calculatedOutputTax">$0.00</div>
+                            </div>
+                            <div style="padding: 16px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border);">
+                                <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">Input Tax Credit</div>
+                                <div style="font-size: 18px; font-weight: 600; color: var(--text-primary);" id="calculatedInputTax">$0.00</div>
+                            </div>
+                            <div style="padding: 16px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border);">
+                                <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">Net Payable</div>
+                                <div style="font-size: 18px; font-weight: 600; color: var(--text-primary);" id="calculatedNetPayable">$0.00</div>
+                            </div>
+                            <div style="padding: 16px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border);">
+                                <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">AI Confidence</div>
+                                <div style="font-size: 18px; font-weight: 600; color: var(--success-green);">98.5%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                        <button type="button" class="btn btn-secondary">Cancel</button>
+                        <button type="button" class="btn btn-secondary" id="calculateTax">
+                            <i class="fas fa-calculator"></i>
+                            Calculate Tax
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-robot"></i>
+                            Generate AI Return
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include all the enhanced JavaScript from previous code -->
+    <!-- Before closing </body> tag -->
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/currency.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/main.js"></script> <!-- Your existing main JS -->
+</body>
+</html>

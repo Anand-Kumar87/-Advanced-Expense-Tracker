@@ -1,0 +1,17 @@
+{
+  "name": "expense-tracker-frontend",
+  "version": "1.0.0",
+  "description": "Expense Tracker Frontend",
+  "main": "public/index.html",
+  "scripts": {
+    "start": "live-server public --port=3000",
+    "build": "echo 'Static files ready for deployment'",
+    "dev": "live-server public --port=3000 --open=/index.html"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  },
+  "keywords": ["expense", "tracker", "frontend"],
+  "author": "Your Name",
+  "license": "MIT"
+}
