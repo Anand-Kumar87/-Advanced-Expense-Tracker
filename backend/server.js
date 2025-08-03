@@ -44,7 +44,7 @@ app.use(helmet({
     }
 }));
 
-// Enhanced CORS for frontend connectivity
+// Line 45-55 ke around, CORS configuration update karein:
 app.use(cors({
     origin: [
         'http://localhost:3000',
@@ -53,6 +53,7 @@ app.use(cors({
         'http://127.0.0.1:8080',
         'http://127.0.0.1:5500',
         'http://localhost:5500',
+        'https://your-frontend-url.onrender.com', // Yahan apna actual frontend URL add karein
         process.env.FRONTEND_URL || 'http://localhost:3000'
     ],
     credentials: true,
