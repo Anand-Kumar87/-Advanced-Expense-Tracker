@@ -830,11 +830,11 @@
                         <h3>🔐 Login</h3>
                         <form id="login-form">
                             <input type="email" name="email" placeholder="Email" required value="${email}">
-                            <input type="password" name="password" placeholder="Password" required ${email === 'admin@example.com' ? 'value="admin123"' : ''}>
+                            <input type="password" name="password" placeholder="Password" required ${email === 'admin@gmail.com' ? 'value="admin@123"' : ''}>
                             <button type="submit" class="btn btn-primary">Login</button>
                             <button type="button" onclick="this.closest('.modal-overlay').parentElement.remove()" class="btn btn-secondary">Cancel</button>
                         </form>
-                        ${email === 'admin@example.com' ? '<p style="margin-top: 15px; text-align: center;"><small>Demo: admin@example.com / admin123</small></p>' : ''}
+                        ${email === 'admin@gmail.com' ? '<p style="margin-top: 15px; text-align: center;"></p>' : ''}
                     </div>
                 </div>
             `;
