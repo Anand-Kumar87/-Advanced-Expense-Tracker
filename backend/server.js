@@ -140,13 +140,11 @@ const routes = [
     { path: '/api/clients', file: './routes/clients', name: 'Clients' },
     { path: '/api/analytics', file: './routes/analytics', name: 'Analytics' },
     { path: '/api/currency', file: './routes/currency', name: 'Currency' },
-    { path: '/api/settings', file: './routes/settings', name: 'Settings' },
-    { path: '/api/invoices', file: './routes/invoices', name: 'Invoices' },
-    { path: '/api/categories', file: './routes/categories', name: 'Categories' },
-    { path: '/api/export', file: './routes/export', name: 'Export' },
-    { path: '/api/email', file: './routes/email', name: 'Email' },
-    { path: '/api/ai', file: './routes/ai', name: 'AI' }
+    { path: '/api/settings', file: './routes/settings', name: 'Settings' }
 ];
+
+// Track loaded routes for documentation
+const loadedRoutes = [];
 
 // Load all routes
 routes.forEach(route => {
@@ -154,6 +152,7 @@ routes.forEach(route => {
         const routeModule = require(route.file);
         app.use(route.path, routeModule);
         console.log(`✓ ${route.name} routes loaded`);
+        loadedRoutes.push(route.name);
     } catch (error) {
         console.log(`✗ ${route.name} routes failed to load:`, error.message);
         console.log(`📝 Please create ${route.file} for ${route.name} functionality`);
@@ -169,11 +168,14 @@ const advancedRoutes = [
     { path: '/api/ai', file: './routes/ai', name: 'AI' }
 ];
 
+const loadedAdvancedRoutes = [];
+
 advancedRoutes.forEach(route => {
     try {
         const routeModule = require(route.file);
         app.use(route.path, routeModule);
         console.log(`✓ ${route.name} routes loaded`);
+        loadedAdvancedRoutes.push(route.name);
     } catch (error) {
         console.log(`✗ ${route.name} routes failed to load:`, error.message);
         
@@ -238,6 +240,7 @@ advancedRoutes.forEach(route => {
         }
         
         console.log(`📝 Created fallback routes for ${route.name}`);
+        loadedAdvancedRoutes.push(route.name + ' (fallback)');
     }
 });
 
@@ -334,8 +337,8 @@ app.get('/api', (req, res) => {
         memory_usage: process.memoryUsage(),
         node_version: process.version,
         loaded_routes: {
-            core: coreRoutes.map(r => r.name),
-            advanced: advancedRoutes.map(r => r.name)
+            core: loadedRoutes,
+            advanced: loadedAdvancedRoutes
         }
     });
 });
@@ -387,14 +390,13 @@ process.on('SIGTERM', () => {
 
 process.on('SIGINT', () => {
     console.log('🔄 SIGINT received, shutting down gracefully...');
-        process.exit(0);
+    process.exit(0);
 });
 
 // Unhandled promise rejection handler
 process.on('unhandledRejection', (reason, promise) => {
     console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
 });
-
 // Uncaught exception handler
 process.on('uncaughtException', (error) => {
     console.error('❌ Uncaught Exception:', error);
