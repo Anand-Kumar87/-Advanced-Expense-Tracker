@@ -1182,22 +1182,23 @@ async register(userData) {
             </form>
         `);
         
-        modal.querySelector('#register-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData(e.target);
-            
-            const userData = {
-                name: formData.get('name'),
-                email: formData.get('email'),
-                password: formData.get('password'),
-                role: formData.get('role')
-            };
-            
-            const success = await this.register(userData);
-            if (success) {
-                this.closeModal();
-            }
-        });
+      // Find showRegisterForm function and update form submission:
+modal.querySelector('#register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    
+    const userData = {
+        name: formData.get('name'),        // Single name field
+        email: formData.get('email'),
+        password: formData.get('password'),
+        role: formData.get('role') || 'user'
+    };
+    
+    const success = await this.register(userData);
+    if (success) {
+        this.closeModal();
+    }
+});
     }
 
     showSettingsPanel() {
