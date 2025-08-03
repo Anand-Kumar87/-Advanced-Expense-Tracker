@@ -198,22 +198,29 @@ class ApiService {
         }
     }
 
-    async register(userData) {
-        try {
-            console.log('📝 Attempting registration for:', userData.email);
-            
-            const response = await this.request('/auth/register', {
-                method: 'POST',
-                body: JSON.stringify(userData)
-            });
-            
-            console.log('✅ Registration response:', response);
-            return response;
-        } catch (error) {
-            console.error('❌ Registration error:', error);
-            throw error;
-        }
+   // Find the register method (around line 150) and update:
+async register(userData) {
+    try {
+        console.log('📝 Attempting registration for:', userData.email);
+        
+        // Send data in the format backend expects
+        const response = await this.request('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+                name: userData.name,
+                email: userData.email,
+                password: userData.password,
+                role: userData.role || 'user'
+            })
+        });
+        
+        console.log('✅ Registration response:', response);
+        return response;
+    } catch (error) {
+        console.error('❌ Registration error:', error);
+        throw error;
     }
+}
 
     logout() {
         console.log('👋 Logging out...');
