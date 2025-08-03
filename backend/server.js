@@ -457,7 +457,7 @@ async function startServer() {
             console.log('   🔗 Third-party Integrations');
             console.log('='.repeat(60));
             console.log('✅ Server is ready to accept connections!');
-            console.log('🌟 Login with: admin@example.com / admin123');
+            console.log('🌟 Login with: admin31@gmail.com / admin@321rn');
         });
 
         // Handle server errors
