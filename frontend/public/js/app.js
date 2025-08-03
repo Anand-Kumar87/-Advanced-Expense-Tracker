@@ -753,24 +753,32 @@ if (window.currencyManager && typeof window.currencyManager.updateAllPricesOnPag
         }
     }
 
-    async register(userData) {
-        try {
-            this.showLoadingIndicator();
-            const response = await apiService.register(userData);
-            
-            if (response.success) {
-                this.showSuccessMessage('Registration successful! Please login.');
-                return true;
-            } else {
-                throw new Error(response.message || 'Registration failed');
-            }
-        } catch (error) {
-            this.showErrorMessage('Registration failed: ' + error.message);
-            return false;
-        } finally {
-            this.hideLoadingIndicator();
+// Find the register function (around line 800) and update:
+async register(userData) {
+    try {
+        this.showLoadingIndicator();
+        
+        // Fix: Send data in correct format
+        const response = await apiService.register({
+            name: userData.name,           // Changed from firstName/lastName
+            email: userData.email,
+            password: userData.password,
+            role: userData.role || 'user'
+        });
+        
+        if (response.success) {
+            this.showSuccessMessage('Registration successful! Please login.');
+            return true;
+        } else {
+            throw new Error(response.message || 'Registration failed');
         }
+    } catch (error) {
+        this.showErrorMessage('Registration failed: ' + error.message);
+        return false;
+    } finally {
+        this.hideLoadingIndicator();
     }
+}
 
     logout() {
         apiService.logout();
