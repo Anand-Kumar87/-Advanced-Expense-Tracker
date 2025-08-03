@@ -334,11 +334,20 @@ class ExpenseTrackerApp {
             </div>
         `;
 
-        // Update currency display if currency manager exists
-        if (window.currencyManager) {
-            window.currencyManager.updateAllPricesOnPage();
+    // NEW CODE:
+// Update currency display if currency manager exists
+if (window.currencyManager && typeof window.currencyManager.updateAllPricesOnPage === 'function') {
+    window.currencyManager.updateAllPricesOnPage();
+} else {
+    // Fallback: Update prices manually
+    document.querySelectorAll('[data-amount]').forEach(element => {
+        const amount = parseFloat(element.dataset.amount);
+        const currency = element.dataset.currency || 'USD';
+        if (!isNaN(amount)) {
+            element.textContent = this.formatCurrency(amount, currency);
         }
-    }
+    });
+}
 
     displayClients() {
         const container = document.getElementById('clients-container');
